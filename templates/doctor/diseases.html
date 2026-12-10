@@ -1,0 +1,57 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}My diseases{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">My diseases</h1>
+    <p class="text-sm text-slate-600">Diseases you have added. Each earns you contribution credit.</p>
+  </div>
+  <a href="{% url 'doctor_disease_add' %}" class="{% btn 'primary' %}">{% icon "plus" 16 %} Add disease</a>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-100 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <tr>
+          <th scope="col" class="px-4 py-3">Disease</th>
+          <th scope="col" class="px-4 py-3">Category</th>
+          <th scope="col" class="px-4 py-3 text-center">Stories</th>
+          <th scope="col" class="px-4 py-3 text-center">Likes</th>
+          <th scope="col" class="px-4 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for d in diseases %}
+        <tr class="hover:bg-slate-50/60">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-3">
+              <img src="{{ d.image_url }}" alt="" class="h-12 w-12 rounded-lg object-cover">
+              <a href="{% url 'doctor_browse_disease_detail' d.pk %}" class="font-semibold text-slate-900 hover:text-accent-600">{{ d.name }}</a>
+            </div>
+          </td>
+          <td class="px-4 py-3"><span class="{{ d.category|category_badge }}">{{ d.category }}</span></td>
+          <td class="px-4 py-3 text-center">{{ d.story_count }}</td>
+          <td class="px-4 py-3 text-center">{{ d.like_count }}</td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-2">
+              <a href="{% url 'doctor_story_add' %}?disease={{ d.pk }}" class="{% btn 'soft' 'sm' %}">Add story</a>
+              <a href="{% url 'doctor_disease_edit' d.pk %}" class="{% btn 'outline' 'sm' %}">Edit</a>
+              <form method="post" action="{% url 'doctor_disease_delete' d.pk %}" onsubmit="return confirm('Delete this disease and all of its stories and scenes?');">
+                {% csrf_token %}
+                <button type="submit" class="{% btn 'danger-soft' 'sm' %}">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-12 text-center text-slate-500">You have not added any diseases yet. <a href="{% url 'doctor_disease_add' %}" class="font-semibold text-accent-600 hover:underline">Add your first one</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

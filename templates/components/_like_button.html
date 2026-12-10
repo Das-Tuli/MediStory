@@ -1,0 +1,9 @@
+<button type="button"
+        hx-post="{% url 'api_like' kind pk %}" hx-target="this" hx-swap="outerHTML"
+        aria-pressed="{% if liked %}true{% else %}false{% endif %}"
+        title="{% if liked %}Remove like{% else %}Like{% endif %}"
+        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition
+               {% if liked %}border-accent-200 bg-accent-50 text-accent-600{% else %}border-slate-200 bg-white text-slate-500 hover:border-accent-200 hover:text-accent-600{% endif %}">
+  <span aria-hidden="true">{% if liked %}&#10084;{% else %}&#9825;{% endif %}</span>
+  <span>{{ count }}</span>
+</button>

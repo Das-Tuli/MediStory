@@ -1,0 +1,18 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}{{ story.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'doctor_browse_stories' %}" class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-accent-600">&larr; All stories</a>
+
+<div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+  <a href="{% url 'doctor_browse_disease_detail' story.disease.pk %}" class="{{ story.disease.category|category_badge }}">{{ story.disease.name }}</a>
+  <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ story.title }}</h1>
+  <p class="mt-1 max-w-2xl text-sm text-slate-600">{{ story.description }}</p>
+  <p class="mt-2 text-xs text-slate-500">by <span class="font-semibold text-slate-700">{{ story.doctor.name }}</span> · &#9825; {{ story.like_count }} likes</p>
+</div>
+
+{% include "components/_story_reader.html" with scenes=scenes %}
+{% include "components/_feedback.html" %}
+{% endblock %}

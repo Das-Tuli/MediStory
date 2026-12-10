@@ -1,0 +1,44 @@
+{% load ui humanize %}
+<section class="space-y-6 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-slate-900">Patient feedback <span class="text-sm font-normal text-slate-500">({{ feedback_list|length }})</span></h2>
+
+  {% if can_review %}
+    {% if already_reviewed %}
+      <p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">You have already shared your feedback here. Thank you!</p>
+    {% else %}
+      <form method="post" class="space-y-3 rounded-xl bg-slate-50 p-4" x-data="{ rating: 5, hover: 0 }">
+        {% csrf_token %}
+        <p class="text-sm font-medium text-slate-700">How helpful was this?</p>
+        <input type="hidden" name="rating" :value="rating">
+        <div class="flex gap-1" role="group" aria-label="Rating">
+          {% for n in "12345" %}
+          <button type="button" @click="rating = {{ n }}" @mouseenter="hover = {{ n }}" @mouseleave="hover = 0"
+                  :aria-pressed="(rating === {{ n }}).toString()"
+                  :class="(hover || rating) >= {{ n }} ? 'text-amber-600' : 'text-slate-500'"
+                  class="text-3xl leading-none transition" aria-label="{{ n }} star{{ n|pluralize }}"
+                  x-text="(hover || rating) >= {{ n }} ? '\u2605' : '\u2606'">&#9733;</button>
+          {% endfor %}
+        </div>
+        <textarea name="comment" rows="3" placeholder="Share what helped you (optional)"
+                  class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200"></textarea>
+        <button type="submit" class="{% btn 'primary' %}">Submit feedback</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% for f in feedback_list %}
+    <article class="flex gap-3 border-t border-slate-100 pt-4">
+      <img src="{{ f.user.image_url }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <span class="text-sm font-semibold text-slate-900">{{ f.user.name }}</span>
+          <span class="text-amber-600" aria-label="{{ f.rating }} out of 5">{{ f.rating|stars }}</span>
+          <span class="text-xs text-slate-500">{{ f.created_at|naturaltime }}</span>
+        </div>
+        {% if f.comment %}<p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ f.comment }}</p>{% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <p class="text-sm text-slate-500">No feedback yet.</p>
+  {% endfor %}
+</section>

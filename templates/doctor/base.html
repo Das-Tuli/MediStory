@@ -1,0 +1,40 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+
+{% block body_class %}theme-doctor{% endblock %}
+{% block home_url %}{% url 'doctor_dashboard' %}{% endblock %}
+{% block panel_label %}Doctor panel{% endblock %}
+{% block profile_url %}{% url 'doctor_profile' %}{% endblock %}
+
+{% block topbar_extra %}
+  {% if reputation %}
+  <a href="{% url 'doctor_contributions' %}" class="hidden items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200 sm:inline-flex" title="Your contributor badge">
+    <span aria-hidden="true">{{ reputation.badge }}</span>{{ reputation.level }}
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block banner %}
+  {% if not request.user.is_verified %}
+  <div role="status" class="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+    <span class="font-semibold">Account not verified.</span>
+    <span>You can browse, but publishing and answering questions unlock after an administrator approves your credentials.</span>
+    <a href="{% url 'doctor_verification' %}" class="ml-auto font-semibold underline">Open verification</a>
+  </div>
+  {% endif %}
+{% endblock %}
+
+{% block nav %}
+  {% include "components/_nav_link.html" with url_name="doctor_dashboard" names="doctor_dashboard" glyph="home" label="Dashboard" %}
+  {% include "components/_nav_link.html" with url_name="doctor_browse_diseases" names="doctor_browse_diseases,doctor_browse_disease_detail,doctor_browse_stories,doctor_browse_story_detail" glyph="eye" label="Explore content" %}
+  {% include "components/_nav_link.html" with url_name="doctor_diseases" names="doctor_diseases,doctor_disease_add,doctor_disease_edit" glyph="heart" label="My diseases" %}
+  {% include "components/_nav_link.html" with url_name="doctor_stories" names="doctor_stories,doctor_story_add,doctor_story_edit" glyph="book" label="My stories" %}
+  {% include "components/_nav_link.html" with url_name="doctor_scenes" names="doctor_scenes,doctor_scene_add,doctor_scene_edit" glyph="grid" label="Scenes" %}
+  {% include "components/_nav_link.html" with url_name="messages" names="messages" glyph="send" label="Messages" count=unread_messages %}
+  {% include "components/_nav_link.html" with url_name="doctor_requests" names="doctor_requests" glyph="inbox" label="Disease requests" %}
+  {% include "components/_nav_link.html" with url_name="doctor_questions" names="doctor_questions" glyph="chat" label="Patient questions" %}
+  {% include "components/_nav_link.html" with url_name="doctor_feedback" names="doctor_feedback" glyph="star" label="Patient feedback" %}
+  {% include "components/_nav_link.html" with url_name="doctor_contributions" names="doctor_contributions" glyph="trophy" label="My contributions" %}
+  {% include "components/_nav_link.html" with url_name="doctor_verification" names="doctor_verification" glyph="shield" label="Verification" %}
+  {% include "components/_nav_link.html" with url_name="doctor_profile" names="doctor_profile" glyph="user" label="My profile" %}
+{% endblock %}

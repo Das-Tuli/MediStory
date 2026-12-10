@@ -1,0 +1,47 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}{% if editing %}Edit scene{% else %}Add scene{% endif %}{% endblock %}
+
+{% block content %}
+{% if editing %}
+  {% include "components/_page_header.html" with title="Edit scene" subtitle=story.title %}
+{% else %}
+  {% include "components/_page_header.html" with title="Add a scene" subtitle=story.title %}
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="max-w-3xl space-y-5 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+  {% csrf_token %}
+  {% if not editing %}<input type="hidden" name="story_id" value="{{ story.pk }}">{% endif %}
+  {% if form.non_field_errors %}<div class="rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="grid gap-5 sm:grid-cols-4">
+    <div class="sm:col-span-3">{% include "components/_field.html" with field=form.title %}</div>
+    <div>{% include "components/_field.html" with field=form.scene_order %}</div>
+  </div>
+  {% include "components/_field.html" with field=form.narration %}
+  {% include "components/_field.html" with field=form.medical_explanation %}
+
+  <div class="space-y-2">
+    {% if editing and scene.image %}
+      <img src="{{ scene.image_url }}" alt="Current image" class="h-28 w-44 rounded-xl object-cover ring-1 ring-slate-200">
+    {% endif %}
+    {% include "components/_field.html" with field=form.image %}
+  </div>
+
+  <div class="space-y-2">
+    {% if editing and scene.video %}
+      <video controls preload="metadata" aria-label="Current scene video" src="{{ scene.video.url }}" class="w-full max-w-md rounded-xl bg-black"></video>
+    {% endif %}
+    {% include "components/_field.html" with field=form.video %}
+    {% if form.remove_video %}
+      <label class="flex items-center gap-2 text-sm text-slate-600">{{ form.remove_video }} {{ form.remove_video.label }}</label>
+    {% endif %}
+  </div>
+
+  <div class="flex gap-3">
+    <button type="submit" class="{% btn 'primary' %}">{% if editing %}Save changes{% else %}Add scene{% endif %}</button>
+    <a href="{% url 'doctor_scenes' %}?story_id={{ story.pk }}" class="{% btn 'outline' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

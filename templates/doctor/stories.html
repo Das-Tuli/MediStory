@@ -1,0 +1,52 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}My stories{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">My stories</h1>
+    <p class="text-sm text-slate-600">Stories explain a disease through a sequence of scenes.</p>
+  </div>
+  <a href="{% url 'doctor_story_add' %}" class="{% btn 'primary' %}">{% icon "plus" 16 %} Create story</a>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-100 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <tr>
+          <th scope="col" class="px-4 py-3">Story</th>
+          <th scope="col" class="px-4 py-3">Disease</th>
+          <th scope="col" class="px-4 py-3 text-center">Scenes</th>
+          <th scope="col" class="px-4 py-3 text-center">Likes</th>
+          <th scope="col" class="px-4 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for s in stories %}
+        <tr class="hover:bg-slate-50/60">
+          <td class="px-4 py-3"><a href="{% url 'doctor_browse_story_detail' s.pk %}" class="font-semibold text-slate-900 hover:text-accent-600">{{ s.title }}</a></td>
+          <td class="px-4 py-3"><span class="{{ s.disease.category|category_badge }}">{{ s.disease.name }}</span></td>
+          <td class="px-4 py-3 text-center">{{ s.scene_count }}</td>
+          <td class="px-4 py-3 text-center">{{ s.like_count }}</td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-2">
+              <a href="{% url 'doctor_scenes' %}?story_id={{ s.pk }}" class="{% btn 'soft' 'sm' %}">Scenes</a>
+              <a href="{% url 'doctor_story_edit' s.pk %}" class="{% btn 'outline' 'sm' %}">Edit</a>
+              <form method="post" action="{% url 'doctor_story_delete' s.pk %}" onsubmit="return confirm('Delete this story and all of its scenes?');">
+                {% csrf_token %}
+                <button type="submit" class="{% btn 'danger-soft' 'sm' %}">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-12 text-center text-slate-500">No stories yet. <a href="{% url 'doctor_story_add' %}" class="font-semibold text-accent-600 hover:underline">Create one</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

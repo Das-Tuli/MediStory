@@ -1,0 +1,64 @@
+{% load ui %}
+{% if scenes %}
+<section x-data="{ i: 0, n: {{ scenes|length }}, go(k) { this.i = Math.max(0, Math.min(this.n - 1, k)); this.$nextTick(() => this.$refs['tab' + this.i].focus()); } }"
+         class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm" aria-label="Story scenes">
+  <div class="h-1.5 bg-slate-100">
+    <div class="h-full bg-accent-500 transition-all duration-300" :style="'width:' + ((i + 1) / n * 100) + '%'"></div>
+  </div>
+
+  <div role="tablist" aria-label="Scenes" class="flex gap-2 overflow-x-auto border-b border-slate-100 p-3"
+       @keydown.arrow-right.prevent="go(i + 1)" @keydown.arrow-left.prevent="go(i - 1)"
+       @keydown.home.prevent="go(0)" @keydown.end.prevent="go(n - 1)">
+    {% for sc in scenes %}
+    <button type="button" role="tab" id="scene-tab-{{ forloop.counter0 }}" x-ref="tab{{ forloop.counter0 }}"
+            aria-controls="scene-panel-{{ forloop.counter0 }}" @click="i = {{ forloop.counter0 }}"
+            :aria-selected="(i === {{ forloop.counter0 }}).toString()" :tabindex="i === {{ forloop.counter0 }} ? 0 : -1"
+            :class="i === {{ forloop.counter0 }} ? 'bg-accent-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition">
+      Scene {{ forloop.counter }}
+    </button>
+    {% endfor %}
+  </div>
+
+  {% for sc in scenes %}
+  <div x-show="i === {{ forloop.counter0 }}" x-cloak role="tabpanel" id="scene-panel-{{ forloop.counter0 }}" aria-labelledby="scene-tab-{{ forloop.counter0 }}" tabindex="0" class="grid gap-6 p-6 lg:grid-cols-2">
+    <div class="space-y-4">
+      {% if sc.image %}
+        <img src="{{ sc.image_url }}" alt="Illustration for {{ sc.title }}" class="w-full rounded-xl border border-slate-100 object-cover">
+      {% else %}
+        <div class="grid aspect-video place-items-center rounded-xl bg-slate-100 text-sm text-slate-500">No illustration</div>
+      {% endif %}
+      {% if sc.video %}
+        <video controls preload="metadata" class="w-full rounded-xl bg-black" src="{{ sc.video.url }}" aria-label="Video for {{ sc.title }}">
+          Your browser does not support video playback. The narration for this scene is written beside it.
+        </video>
+      {% endif %}
+    </div>
+    <div class="space-y-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-accent-600">Scene {{ forloop.counter }} of {{ scenes|length }}</p>
+        <h3 class="mt-1 text-xl font-bold text-slate-900">{{ sc.title }}</h3>
+      </div>
+      <div class="rounded-xl border-l-4 border-amber-400 bg-amber-50 p-4">
+        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-700">The story</p>
+        <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ sc.narration }}</p>
+      </div>
+      <div class="rounded-xl border-l-4 border-sky-400 bg-sky-50 p-4">
+        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-700">What it means medically</p>
+        <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ sc.medical_explanation }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 p-4">
+    <button type="button" @click="i = Math.max(0, i - 1)" :disabled="i === 0" class="{% btn 'outline' 'sm' %}">&larr; Previous</button>
+    <span class="text-sm text-slate-500" aria-live="polite" x-text="'Scene ' + (i + 1) + ' of ' + n"></span>
+    <button type="button" @click="i = Math.min(n - 1, i + 1)" :disabled="i === n - 1" class="{% btn 'primary' 'sm' %}">Next &rarr;</button>
+  </div>
+</section>
+{% else %}
+<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+  This story has no scenes yet.
+</div>
+{% endif %}

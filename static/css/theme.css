@@ -1,0 +1,47 @@
+/* Accent colour per panel. Tailwind utilities like bg-accent-500 read these variables,
+   so the patient panel is red and the doctor panel is blue without duplicating any markup. */
+:root,
+.theme-user {
+  --accent-50: 252 235 235;
+  --accent-100: 249 214 214;
+  --accent-200: 243 176 176;
+  --accent-400: 224 102 102;
+  --accent-500: 196 56 56;
+  --accent-600: 169 56 56;
+  --accent-700: 140 46 46;
+}
+
+.theme-doctor {
+  --accent-50: 224 242 254;
+  --accent-100: 186 230 253;
+  --accent-200: 125 211 252;
+  --accent-400: 56 189 248;
+  --accent-500: 3 105 161;
+  --accent-600: 7 89 133;
+  --accent-700: 12 74 110;
+}
+
+ .theme-admin {
+  --accent-50: 237 233 254;
+  --accent-100: 221 214 254;
+  --accent-200: 196 181 253;
+  --accent-400: 139 92 246;
+  --accent-500: 109 40 217;
+  --accent-600: 91 33 182;
+  --accent-700: 76 29 149;
+}
+
+/* Alpine.js: hide elements until Alpine has started */
+[x-cloak] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+/* HTMX: soften content while a request is running */
+.htmx-request { opacity: 0.7; transition: opacity 150ms ease-in; }
+
+/* Accessibility: always show where keyboard focus is, and respect "reduce motion". */
+:focus-visible { outline: 3px solid rgb(var(--accent-600)); outline-offset: 2px; }
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

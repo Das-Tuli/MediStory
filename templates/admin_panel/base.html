@@ -1,0 +1,14 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+
+{% block body_class %}theme-admin{% endblock %}
+{% block home_url %}{% url 'admin_dashboard' %}{% endblock %}
+{% block panel_label %}Administrator{% endblock %}
+
+{% block nav %}
+  {% include "components/_nav_link.html" with url_name="admin_dashboard" names="admin_dashboard" glyph="home" label="Dashboard" %}
+  {% include "components/_nav_link.html" with url_name="admin_doctors" names="admin_doctors,admin_doctor_detail" glyph="shield" label="Doctor verification" %}
+  <a href="{% url 'admin:index' %}" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+    {% icon "grid" 20 %}<span class="truncate">Database admin</span>
+  </a>
+{% endblock %}

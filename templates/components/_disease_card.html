@@ -1,0 +1,20 @@
+{% load ui %}<article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+  <a href="{% url detail_url d.pk %}" class="block aspect-[16/10] overflow-hidden bg-slate-100">
+    <img src="{{ d.image_url }}" alt="{{ d.name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+  </a>
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <span class="{{ d.category|category_badge }} self-start">{{ d.category }}</span>
+    <h3 class="text-lg font-semibold leading-snug text-slate-900">
+      <a href="{% url detail_url d.pk %}" class="hover:text-accent-600">{{ d.name }}</a>
+    </h3>
+    <p class="line-clamp-3 text-sm text-slate-600">{{ d.description }}</p>
+    <div class="mt-auto flex items-center justify-between gap-2 pt-2">
+      <span class="truncate text-xs text-slate-500">by {{ d.doctor.name }}</span>
+      {% if can_like %}
+        {% include "components/_like_button.html" with kind="disease" pk=d.pk liked=d.is_liked count=d.like_count %}
+      {% else %}
+        <span class="text-sm text-slate-500">&#9825; {{ d.like_count }}</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

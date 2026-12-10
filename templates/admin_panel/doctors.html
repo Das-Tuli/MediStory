@@ -1,0 +1,50 @@
+{% extends "admin_panel/base.html" %}
+{% load ui humanize %}
+
+{% block title %}Doctor verification{% endblock %}
+
+{% block content %}
+{% include "components/_page_header.html" with title="Doctor verification" subtitle="Approve doctors whose credentials check out. Unverified doctors cannot publish, and their content is hidden from patients." %}
+
+<form method="get" class="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm sm:flex-row">
+  <label for="q" class="sr-only">Search doctors</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search name, email or specialization"
+         class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200">
+  <label for="status" class="sr-only">Status</label>
+  <select id="status" name="status" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="{% btn 'primary' %}">Filter</button>
+</form>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-100 text-sm">
+      <caption class="sr-only">Registered doctors and their verification status</caption>
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <tr>
+          <th scope="col" class="px-4 py-3">Doctor</th>
+          <th scope="col" class="px-4 py-3">Status</th>
+          <th scope="col" class="px-4 py-3">Documents</th>
+          <th scope="col" class="px-4 py-3 text-center">Content</th>
+          <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for d in doctors %}
+        <tr>
+          <td class="px-4 py-3"><p class="font-medium text-slate-900">{{ d.name }}</p><p class="text-xs text-slate-500">{{ d.email }}</p></td>
+          <td class="px-4 py-3"><span class="{% if d.verification_status == 'approved' %}{% badge 'success' %}{% elif d.verification_status == 'rejected' %}{% badge 'danger' %}{% else %}{% badge 'warning' %}{% endif %}">{{ d.get_verification_status_display }}</span></td>
+          <td class="px-4 py-3 text-slate-600">{% if d.credential_document %}Submitted {{ d.credential_submitted_at|naturaltime }}{% else %}None yet{% endif %}</td>
+          <td class="px-4 py-3 text-center">{{ d.disease_count }} / {{ d.story_count }}</td>
+          <td class="px-4 py-3 text-right"><a href="{% url 'admin_doctor_detail' d.pk %}" class="{% btn 'outline' 'sm' %}">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">No doctors match.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

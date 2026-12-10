@@ -1,0 +1,36 @@
+{% extends "doctor/base.html" %}
+{% load ui humanize %}
+
+{% block title %}Disease requests{% endblock %}
+
+{% block content %}
+{% include "components/_page_header.html" with title="Disease requests" subtitle="Patients ask for conditions they want explained. Pick one up and write it." %}
+
+<div class="grid gap-4">
+  {% for r in requests %}
+  <article class="flex flex-col gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 class="font-semibold text-slate-900">{{ r.disease_name }}</h3>
+        <span class="{{ r.status|status_badge }}">{{ r.status }}</span>
+      </div>
+      {% if r.reason %}<p class="mt-1 text-sm text-slate-600">{{ r.reason }}</p>{% endif %}
+      <p class="mt-1 text-xs text-slate-500">Requested by {{ r.user.name }} · {{ r.created_at|naturaltime }}</p>
+    </div>
+    {% if r.status == "Requested" or r.status == "In Progress" %}
+    <div class="flex flex-wrap gap-2">
+      {% if r.status == "Requested" %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.pk }}"><input type="hidden" name="action" value="start">
+        <button type="submit" class="{% btn 'soft' 'sm' %}">Start</button></form>
+      {% endif %}
+      <a href="{% url 'doctor_disease_add' %}?request_id={{ r.pk }}" class="{% btn 'primary' 'sm' %}">Write it</a>
+      <form method="post" onsubmit="return confirm('Reject this request?');">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.pk }}"><input type="hidden" name="action" value="reject">
+        <button type="submit" class="{% btn 'danger-soft' 'sm' %}">Reject</button></form>
+    </div>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">No requests right now.</p>
+  {% endfor %}
+</div>
+{% endblock %}

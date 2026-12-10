@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Home{% endblock %} · MediStory</title>
+  <meta name="description" content="MediStory explains medical conditions through simple visual stories written by doctors.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+
+  {% if TAILWIND_CDN %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        colors: { accent: {
+          50: 'rgb(var(--accent-50) / <alpha-value>)',
+          100: 'rgb(var(--accent-100) / <alpha-value>)',
+          200: 'rgb(var(--accent-200) / <alpha-value>)',
+          400: 'rgb(var(--accent-400) / <alpha-value>)',
+          500: 'rgb(var(--accent-500) / <alpha-value>)',
+          600: 'rgb(var(--accent-600) / <alpha-value>)',
+          700: 'rgb(var(--accent-700) / <alpha-value>)'
+        } }
+      } }
+    };
+  </script>
+  {% else %}
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  {% endif %}
+
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}theme-user{% endblock %} min-h-screen bg-slate-50 font-sans text-slate-800 antialiased"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg focus:ring-2 focus:ring-slate-900">Skip to main content</a>
+  {% block body %}
+    {% include "components/_messages.html" %}
+    {% block content %}{% endblock %}
+  {% endblock %}
+
+  <script>
+    // Show a friendly message when an HTMX request (like / save) is refused.
+    document.body.addEventListener('htmx:responseError', function (event) {
+      alert(event.detail.xhr.responseText || 'Something went wrong. Please try again.');
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

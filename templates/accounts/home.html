@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static ui %}
+
+{% block title %}Medical stories that make sense{% endblock %}
+
+{% block body %}
+<div class="relative overflow-hidden bg-gradient-to-br from-white via-accent-50/60 to-white">
+  <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-accent-100 opacity-60 blur-3xl"></div>
+
+  <header class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
+    <a href="{% url 'home' %}" class="flex items-center gap-2 text-xl font-bold text-slate-900">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500 text-white">{% icon "heart" 20 %}</span>
+      Medi<span class="text-accent-500">Story</span>
+    </a>
+    <a href="{% url 'register' %}" class="{% btn 'outline' 'sm' %}">Create account</a>
+  </header>
+
+  <section id="main" tabindex="-1" class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-6 lg:grid-cols-2 lg:pb-24">
+    <div class="space-y-6">
+      {% include "components/_messages.html" %}
+      <span class="{% badge 'accent' %}">Doctor-written · Patient-friendly</span>
+      <h1 class="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
+        Medical conditions, explained as <span class="text-accent-500">simple stories</span>.
+      </h1>
+      <p class="max-w-xl text-lg text-slate-600">
+        Verified doctors turn complicated diseases into everyday analogies, scene by scene.
+        Read, save and ask questions, in plain language.
+      </p>
+      <img src="{% static 'images/medistory_hero.png' %}" alt="A doctor explaining a medical story to a family"
+           class="hidden w-full max-w-lg rounded-3xl object-cover shadow-xl lg:block">
+    </div>
+
+    <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}' }">
+      <div class="rounded-3xl border border-slate-200/70 bg-white p-8 shadow-xl">
+        <h2 class="text-2xl font-bold text-slate-900">Welcome back</h2>
+        <p class="mt-1 text-sm text-slate-500">Log in to continue to your panel.</p>
+
+        <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
+          <button type="button" @click="role = 'user'" :aria-pressed="(role === 'user').toString()"
+                  :class="role === 'user' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500'"
+                  class="rounded-lg py-2 text-sm font-semibold transition">I'm a patient</button>
+          <button type="button" @click="role = 'doctor'" :aria-pressed="(role === 'doctor').toString()"
+                  :class="role === 'doctor' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-500'"
+                  class="rounded-lg py-2 text-sm font-semibold transition">I'm a doctor</button>
+        </div>
+
+        <form method="post" class="mt-6 space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="role" value="{{ active_role }}" :value="role">
+          {% if error %}
+            <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ error }}</p>
+          {% endif %}
+          <div class="space-y-1.5">
+            <label for="email" class="block text-sm font-medium text-slate-700">Email address</label>
+            <input id="email" name="email" type="email" required autocomplete="email" value="{{ request.POST.email }}"
+                   class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-200">
+          </div>
+          <div class="space-y-1.5">
+            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password"
+                   class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-200">
+          </div>
+          <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
+                  :class="role === 'doctor' ? 'bg-sky-700 hover:bg-sky-800' : 'bg-red-700 hover:bg-red-800'">
+            <span x-text="role === 'doctor' ? 'Log in as doctor' : 'Log in as patient'">Log in</span>
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+          New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-red-700 hover:underline">Create an account</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="mx-auto max-w-6xl px-4 py-16">
+  <h2 class="text-center text-3xl font-bold text-slate-900">How MediStory helps</h2>
+  <div class="mt-10 grid gap-6 md:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+      <span class="grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-500">{% icon "book" 24 %}</span>
+      <h3 class="mt-4 text-lg font-semibold">Stories, not jargon</h3>
+      <p class="mt-2 text-sm text-slate-600">Each condition is told scene by scene with pictures and a plain-language medical note.</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+      <span class="grid h-12 w-12 place-items-center rounded-xl bg-sky-50 text-sky-500">{% icon "user" 24 %}</span>
+      <h3 class="mt-4 text-lg font-semibold">Written by doctors</h3>
+      <p class="mt-2 text-sm text-slate-600">Doctors add diseases, stories and scenes, and earn contributor badges for helping patients.</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+      <span class="grid h-12 w-12 place-items-center rounded-xl bg-amber-50 text-amber-500">{% icon "chat" 24 %}</span>
+      <h3 class="mt-4 text-lg font-semibold">Ask and request</h3>
+      <p class="mt-2 text-sm text-slate-600">Ask a doctor a question, or request a condition you want explained next.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
+  <p>&copy; MediStory. For education only; it does not replace professional medical advice.</p>
+</footer>
+{% endblock %}

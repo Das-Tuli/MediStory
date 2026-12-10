@@ -1,0 +1,23 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}{{ disease.name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'doctor_browse_diseases' %}" class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-accent-600">&larr; All diseases</a>
+
+{% include "components/_disease_body.html" with disease=disease can_like=False %}
+
+<section>
+  <h2 class="mb-4 text-xl font-bold text-slate-900">Stories about {{ disease.name }}</h2>
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {% for s in stories %}
+      {% include "components/_story_card.html" with s=s detail_url="doctor_browse_story_detail" can_like=False %}
+    {% empty %}
+      <p class="col-span-full text-slate-500">No stories for this disease yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% include "components/_feedback.html" %}
+{% endblock %}

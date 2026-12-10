@@ -1,0 +1,31 @@
+{% extends "doctor/base.html" %}
+{% load ui %}
+
+{% block title %}Explore diseases{% endblock %}
+
+{% block content %}
+{% include "components/_page_header.html" with title="Explore content" subtitle="Read-only view of diseases written by every doctor." %}
+
+<div class="flex gap-2 text-sm font-medium">
+  <a href="{% url 'doctor_browse_diseases' %}" class="rounded-full bg-accent-500 px-4 py-1.5 text-white">Diseases</a>
+  <a href="{% url 'doctor_browse_stories' %}" class="rounded-full bg-white px-4 py-1.5 text-slate-600 ring-1 ring-slate-200 hover:text-accent-600">Stories</a>
+</div>
+
+<form method="get" action="{% url 'doctor_browse_diseases' %}"
+      hx-get="{% url 'doctor_browse_diseases' %}" hx-trigger="input changed delay:300ms from:#q, submit"
+      hx-target="#results" hx-select="#results" hx-swap="outerHTML" hx-push-url="true"
+      class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+  <input id="q" aria-label="Search diseases" type="search" name="q" value="{{ q }}" placeholder="Search diseases, symptoms or category…" autocomplete="off"
+         class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200">
+</form>
+
+<div id="results">
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {% for d in diseases %}
+      {% include "components/_disease_card.html" with d=d detail_url="doctor_browse_disease_detail" can_like=False %}
+    {% empty %}
+      <p class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">No diseases match your search.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

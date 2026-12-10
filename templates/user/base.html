@@ -1,0 +1,18 @@
+{% extends "layouts/panel.html" %}
+
+{% block body_class %}theme-user{% endblock %}
+{% block home_url %}{% url 'user_dashboard' %}{% endblock %}
+{% block panel_label %}Patient panel{% endblock %}
+{% block profile_url %}{% url 'user_profile' %}{% endblock %}
+
+{% block nav %}
+  {% include "components/_nav_link.html" with url_name="user_dashboard" names="user_dashboard" glyph="home" label="Dashboard" %}
+  {% include "components/_nav_link.html" with url_name="user_diseases" names="user_diseases,user_disease_detail" glyph="heart" label="Diseases" %}
+  {% include "components/_nav_link.html" with url_name="user_stories" names="user_stories,user_story_detail" glyph="book" label="Stories" %}
+  {% include "components/_nav_link.html" with url_name="user_saved" names="user_saved" glyph="bookmark" label="Saved stories" count=saved_count %}
+  {% include "components/_nav_link.html" with url_name="user_doctors" names="user_doctors" glyph="users" label="Doctors" %}
+  {% include "components/_nav_link.html" with url_name="messages" names="messages" glyph="send" label="Messages" count=unread_messages %}
+  {% include "components/_nav_link.html" with url_name="user_requests" names="user_requests" glyph="sparkles" label="Request a disease" %}
+  {% include "components/_nav_link.html" with url_name="user_questions" names="user_questions" glyph="chat" label="Ask a doctor" %}
+  {% include "components/_nav_link.html" with url_name="user_profile" names="user_profile" glyph="user" label="My profile" %}
+{% endblock %}

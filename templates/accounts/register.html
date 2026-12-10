@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Create account{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-br from-white via-accent-50/60 to-white px-4 py-10">
+  <div class="mx-auto max-w-xl" x-data="{ role: '{{ active_role }}' }">
+    <a href="{% url 'home' %}" class="mb-6 flex items-center justify-center gap-2 text-xl font-bold text-slate-900">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500 text-white">{% icon "heart" 20 %}</span>
+      Medi<span class="text-accent-500">Story</span>
+    </a>
+
+    <div class="rounded-3xl border border-slate-200/70 bg-white p-8 shadow-xl">
+      <h1 class="text-2xl font-bold text-slate-900">Create your account</h1>
+      <p class="mt-1 text-sm text-slate-500">Join as a patient to read stories, or as a doctor to write them.</p>
+
+      <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
+        <button type="button" @click="role = 'user'" :aria-pressed="(role === 'user').toString()"
+                :class="role === 'user' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500'"
+                class="rounded-lg py-2 text-sm font-semibold transition">Patient</button>
+        <button type="button" @click="role = 'doctor'" :aria-pressed="(role === 'doctor').toString()"
+                :class="role === 'doctor' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-500'"
+                class="rounded-lg py-2 text-sm font-semibold transition">Doctor</button>
+      </div>
+
+      <form method="post" class="mt-6 space-y-4" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="role" value="{{ active_role }}" :value="role">
+        {% if form.non_field_errors %}
+          <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</p>
+        {% endif %}
+
+        {% include "components/_field.html" with field=form.name %}
+        {% include "components/_field.html" with field=form.email %}
+
+        <div x-show="role === 'doctor'" x-cloak class="space-y-4 rounded-2xl bg-sky-50/60 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">Doctor details</p>
+          {% include "components/_field.html" with field=form.specialization %}
+          {% include "components/_field.html" with field=form.qualification %}
+          {% include "components/_field.html" with field=form.bio %}
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "components/_field.html" with field=form.password %}
+          {% include "components/_field.html" with field=form.confirm_password %}
+        </div>
+
+        <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
+                :class="role === 'doctor' ? 'bg-sky-700 hover:bg-sky-800' : 'bg-red-700 hover:bg-red-800'">
+          Create account
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-slate-500">
+        Already registered? <a href="{% url 'home' %}" class="font-semibold text-red-700 hover:underline">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

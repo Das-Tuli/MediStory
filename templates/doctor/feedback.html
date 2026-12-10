@@ -1,0 +1,40 @@
+{% extends "doctor/base.html" %}
+{% load ui humanize %}
+
+{% block title %}Patient feedback{% endblock %}
+
+{% block content %}
+{% include "components/_page_header.html" with title="Patient feedback" subtitle="What patients say about your diseases and stories." %}
+
+<div class="grid gap-4 sm:grid-cols-2">
+  <div class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">Average rating</p>
+    <p class="mt-1 text-3xl font-bold text-slate-900">{{ summary.average|one_decimal }} <span class="text-amber-600 text-xl">&#9733;</span></p>
+  </div>
+  <div class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+    <p class="text-sm text-slate-500">Total reviews</p>
+    <p class="mt-1 text-3xl font-bold text-slate-900">{{ summary.total }}</p>
+  </div>
+</div>
+
+<div class="space-y-3">
+  {% for f in feedback_list %}
+  <article class="flex gap-3 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+    <img src="{{ f.user.image_url }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-x-3">
+        <span class="text-sm font-semibold text-slate-900">{{ f.user.name }}</span>
+        <span class="text-amber-600" aria-label="{{ f.rating }} out of 5">{{ f.rating|stars }}</span>
+        <span class="text-xs text-slate-500">{{ f.created_at|naturaltime }}</span>
+      </div>
+      <p class="text-xs text-slate-500">on
+        {% if f.disease %}<a class="text-accent-600 hover:underline" href="{% url 'doctor_browse_disease_detail' f.disease.pk %}">{{ f.disease.name }}</a>
+        {% else %}<a class="text-accent-600 hover:underline" href="{% url 'doctor_browse_story_detail' f.story.pk %}">{{ f.story.title }}</a>{% endif %}</p>
+      {% if f.comment %}<p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ f.comment }}</p>{% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">No feedback yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends base_template %}
+{% load static ui %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+{% include "components/_page_header.html" with title="Messages" subtitle="Private conversations between patients and verified doctors. Messages are for learning, not emergencies." %}
+
+{% if follower_count is not None %}
+<p class="text-sm text-slate-600">You have <strong>{{ follower_count }}</strong> follower{{ follower_count|pluralize }}. You can message patients who follow you or who wrote to you first.</p>
+{% endif %}
+
+<div id="messenger" class="grid overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm md:grid-cols-3"
+     data-conversations="{% url 'api_conversations' %}"
+     data-thread="{% url 'api_thread' 0 %}"
+     data-send="{% url 'api_send_message' 0 %}"
+     data-initial="{{ initial_partner }}">
+  <section class="border-b border-slate-100 md:border-b-0 md:border-r" aria-label="Conversations">
+    <h2 class="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Conversations</h2>
+    <ul id="conversation-list" class="max-h-72 divide-y divide-slate-100 overflow-y-auto md:max-h-[28rem]"></ul>
+    {% if suggestions %}
+    <div class="border-t border-slate-100 p-4">
+      <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Your followers</h3>
+      <ul class="space-y-1">
+        {% for s in suggestions %}
+        <li><button type="button" data-open-thread="{{ s.pk }}" class="w-full rounded-lg px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-accent-400">{{ s.name }}</button></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="flex min-h-[24rem] flex-col md:col-span-2" aria-label="Conversation">
+    <h2 id="thread-title" class="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">Choose a conversation</h2>
+    <div id="message-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"
+         class="flex-1 space-y-3 overflow-y-auto p-4 md:max-h-[24rem]"></div>
+    <p id="message-status" role="status" class="px-4 pb-1 text-sm text-red-700"></p>
+    <form id="message-form" hidden class="flex gap-2 border-t border-slate-100 p-3">
+      <label for="message-input" class="sr-only">Write a message</label>
+      <textarea id="message-input" rows="2" maxlength="2000" placeholder="Write a message (Ctrl+Enter to send)"
+                class="block w-full resize-none rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200"></textarea>
+      <button type="submit" class="{% btn 'primary' %} self-end">{% icon "send" 16 %} Send</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'js/social.js' %}" defer></script>{% endblock %}
