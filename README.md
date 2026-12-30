@@ -1,98 +1,86 @@
-# MediStory (Django + Tailwind + HTMX)
+# MediStory
 
-The original PHP/MySQL MediStory app, ported feature-for-feature to Django 5, Tailwind CSS and HTMX (Alpine.js for small UI state).
-Patient panel, doctor panel, points and badges, upload validation and the demo data are all included.
-It also includes the five CSE Project 300 extension tasks (see "Extension tasks" below).
+**Clear, doctor-verified visual medicine.**
 
-## Run it (Windows, macOS or Linux)
+MediStory is a full-stack web application that explains medical conditions through plain-language, scene-by-scene visual stories written by verified doctors. Patients can explore diseases, read illustrated stories with video, save bookmarks, rate content, ask questions, follow doctors, and send private messages — while administrators verify doctor credentials.
+
+<p align="center">
+  <a href="https://medistory.onrender.com">
+    <img src="https://img.shields.io/badge/Live%20Demo-medistory.onrender.com-0ea5e9?style=for-the-badge&logo=render&logoColor=white" alt="Open MediStory Live Demo" />
+  </a>
+</p>
+
+## Key Features
+
+- **Role-based panels:** Separate portals for **Patients**, **Doctors**, and **Administrators**.
+- **Visual medical storytelling:** Disease guides and scene-by-scene stories with images, video, captions, and plain-language explanations.
+- **Doctor verification & admin panel:** Doctors upload credentials stored privately; administrators review, approve, reject (with reason), or revoke access at `/admin-panel/`.
+- **Community & messaging:** Follow verified doctors, ask questions, request new disease guides, and exchange private messages.
+- **Interactive engagement:** Likes, bookmarks, star ratings, and a doctor points/badge system powered by HTMX and Alpine.js.
+- **Medical source finder:** Doctors can search citable **MedlinePlus** and **PubMed** references directly from the content forms.
+- **PWA & accessibility:** Installable web app (`manifest.webmanifest`, service worker, offline fallback) with accessibility checks (`scripts/a11y_lint.py`, `scripts/contrast_check.py`).
+
+## Tools & Technologies
+
+| Layer | Stack |
+|---|---|
+| **Backend** | Python 3.12, Django 5 |
+| **Frontend** | HTML5, Tailwind CSS, HTMX, Alpine.js |
+| **Database** | PostgreSQL (Production — Render / Neon), SQLite (Local), MySQL (Optional) |
+| **Static & Media** | WhiteNoise, Django media serving (images & MP4 video) |
+| **Server & Hosting** | Gunicorn, Render (Blueprint `render.yaml`) |
+| **External APIs** | MedlinePlus Health Topics, PubMed E-utilities (NCBI) |
+| **PWA & Tooling** | Web App Manifest, Service Worker, Git/GitHub |
+
+## Demo Accounts
+
+Password for all demo accounts: `password123`
+
+| Role | Email |
+|---|---|
+| **Administrator** | `admin@medistory.org` |
+| **Doctor** | `dr.rahman@medistory.org` |
+| **Doctor** | `dr.sarah@medistory.org` |
+| **Patient** | `alex.patient@medistory.org` |
+| **Patient** | `maria.user@medistory.org` |
+
+## Run Locally
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python manage.py makemigrations accounts core
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000.
+Open `http://127.0.0.1:8000` in your browser.
 
-Demo logins (password `password123`):
+### Optional Environment Variables
 
-| Role | Email |
-|------|-------|
-| Doctor | dr.rahman@medistory.org |
-| Doctor | dr.sarah@medistory.org |
-| Administrator | admin@medistory.org |
-| Patient | alex.patient@medistory.org |
-| Patient | maria.user@medistory.org |
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string (Neon / Render). Defaults to SQLite if unset. |
+| `DJANGO_SECRET_KEY` | Secret key for production deployments. |
+| `DJANGO_DEBUG` | `1` for local development, `0` for production. |
+| `TAILWIND_CDN` | `1` to use Tailwind CDN, `0` to serve compiled `static/css/tailwind.css`. |
+| `NCBI_API_KEY` / `NCBI_EMAIL` | Optional higher rate limit for PubMed source searches. |
 
-Create your own administrator with `python manage.py createsuperuser` (it gets the admin role automatically). Administrators land on `/admin-panel/`; the raw Django database admin is at `/django-admin/`.
-Run the tests with `python manage.py test`.
+## Project Structure
 
-## Using MySQL (XAMPP)
-
-Create an empty database, then set environment variables before `migrate`:
-
-```
-set MYSQL_DATABASE=medistory
-set MYSQL_USER=root
-set MYSQL_PASSWORD=
-set MYSQL_HOST=127.0.0.1
-pip install mysqlclient
-```
-
-Without `MYSQL_DATABASE` the app uses SQLite (`db.sqlite3`).
-
-## Tailwind
-
-By default Tailwind loads from its Play CDN, which is fine for development. For production:
-`npm install`, `npm run build:css`, and set `TAILWIND_CDN = False` in `config/settings.py`.
-
-## What changed from the PHP version
-
-- One `User` table with a `role` (user, doctor, admin) replaces the separate `users` and `doctors` tables, so an email can belong to only one account.
-- Login uses Django sessions and password hashing; logout is a POST with CSRF protection.
-- Likes, bookmarks and star ratings use HTMX/Alpine instead of page reloads.
-- Uploads are validated by file content (magic bytes), get generated filenames, and are limited to 5 MB (images) and 100 MB (video).
-- Doctors see only a badge (Junior under 300, Intermediate 300-699, Expert 700+), never raw points.
-
-## Layout
-
-```
-accounts/   custom user, login, register, profiles
-core/       diseases, stories, scenes, likes, feedback, bookmarks, requests, questions, points
-templates/  base, layouts, components, user/, doctor/, accounts/
-static/     theme.css, bundled images
+```text
+accounts/     Custom User model, authentication, profiles, admin verification
+core/         Diseases, stories, scenes, social messaging, APIs, PWA views
+config/       Django settings, URL routing, WSGI/ASGI config
+templates/    Base layouts, reusable components, role panels, PWA templates
+static/       Theme CSS, JS, bundled images, PWA icons
+media/        Uploaded disease, profile, and scene images/videos
+scripts/      Accessibility and contrast linting scripts
+render.yaml   Render Blueprint deployment config
+build.sh      Render build script (install, collectstatic, migrate, seed)
 ```
 
-## Extension tasks (CSE Project 300)
+## Disclaimer
 
-Written against this Django port: there is no PHP session or `doctors` table any more, so `is_verified` is a field on the single `User` model and the `follows` composite key is a unique (user, doctor) constraint.
-
-1. **Administrator role and doctor verification.** `/admin-panel/` (administrator only): dashboard, review queue, approve / reject (a reason is required) / revoke. Doctors register as *pending*, upload a licence or certificate at `/doctor/verification/` (PDF, JPG, PNG or WEBP, 8 MB, checked by file content and stored outside the public media folder). Unverified doctors cannot add or edit diseases, stories or scenes or answer questions, and patients only see content from verified doctors. Credential files are served only to administrators and the doctor who uploaded them.
-2. **Followers and private messages.** `Follow` and `Message` tables. Fetch API: `POST /api/follow/<doctor>/`, `GET /api/messages/` (conversation list), `GET /api/messages/<user>/?after=<id>` (thread, marks read), `POST /api/messages/<user>/send/` (JSON `{"body": "..."}`). Rules: one patient and one verified doctor; doctors can only write to patients who follow them or wrote first; 2000 characters; 30 messages per minute. Pages: `/user/doctors/` and `/messages/`.
-3. **Medical source finder.** `GET /doctor/api/assist/?q=...` searches MedlinePlus health topics and PubMed (E-utilities) from the server and returns citable sources. Buttons on the disease and story forms copy a citation or add it to the text. It suggests sources only, it does not write medical text. Optional: set `NCBI_API_KEY` and `NCBI_EMAIL` in the environment for a higher NCBI rate limit; the key is never sent to the browser. Results are cached for an hour and limited to 12 searches per minute per doctor.
-4. **Accessibility.** Fixes are in the templates and theme; `docs/ACCESSIBILITY_AUDIT.md` lists them and the axe / NVDA test protocol. Run `python scripts/contrast_check.py` and `python scripts/a11y_lint.py` any time. The axe and NVDA runs themselves still have to be done by a person on the running app, and the report has a table for the results.
-5. **PWA and upload hardening.** Installable on phones (manifest, service worker at `/sw.js`, offline page, icons, touch-size and safe-area CSS). The service worker caches only public static files, never pages, messages or uploads. PWAs need HTTPS (or `localhost`). Upload tests are in `core/test_uploads.py`.
-
-### After upgrading an existing database
-
-```
-python manage.py makemigrations accounts core
-python manage.py migrate
-```
-
-Existing doctors become *pending* (unverified). Approve them from the administrator panel, or rebuild the demo data with `python manage.py seed_demo --reset`.
-
-### Scene update
-
-Scenes now take a title, an optional image and an optional video. Back up `db.sqlite3` and `media/`, keep your existing `migrations/` folders, then run `python manage.py makemigrations core` and `python manage.py migrate`. Do not use `--reset`.
-If a reverse proxy serves the app, allow request bodies of at least 110 MB (nginx: `client_max_body_size 110M;`).
-
-### Tests
-
-```
-python manage.py test
-```
+MediStory is built for educational purposes only and does not replace professional medical advice.
