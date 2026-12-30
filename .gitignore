@@ -1,9 +1,14 @@
-
 # Python virtual environments
 .venv/
 venv/
+env/
 Include/
 Lib/
+scripts/activate*
+scripts/Activate.ps1
+scripts/deactivate.bat
+scripts/pip*
+scripts/python*
 pyvenv.cfg
 
 # Python cache files
@@ -30,6 +35,9 @@ staticfiles/
 .env
 .env.*
 !.env.example
+
+# Node
+node_modules/
 
 # IDE and editor files
 .vscode/

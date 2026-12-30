@@ -1,0 +1,28 @@
+databases:
+  - name: medistory-db
+    plan: free
+    databaseName: medistory
+    user: medistory
+
+services:
+  - type: web
+    name: medistory
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: TAILWIND_CDN
+        value: "1"
+      - key: SERVE_MEDIA
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medistory-db
+          property: connectionString

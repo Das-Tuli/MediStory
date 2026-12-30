@@ -1,4 +1,3 @@
-
 """Django settings for the MediStory project."""
 import os
 from pathlib import Path
@@ -10,25 +9,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # --------------------------------------------------------------------------
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
-    "dev-only-insecure-key-change-me-before-deploying"
+    "dev-only-insecure-key-change-me-before-deploying",
 )
 
-# Debug is off by default on Vercel and on by default locally.
+# Debug is off by default on Vercel/Render-prod and on by default locally.
 DEBUG = os.environ.get(
     "DJANGO_DEBUG",
-    "0" if os.environ.get("VERCEL") else "1"
+    "0" if (os.environ.get("VERCEL") or os.environ.get("RENDER")) else "1",
 ) == "1"
 
 ALLOWED_HOSTS = [
-    h for h in os.environ.get(
+    h.strip()
+    for h in os.environ.get(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1"
-    ).split(",") if h
+        "localhost,127.0.0.1",
+    ).split(",")
+    if h.strip()
 ]
 
+# Keep Vercel compatibility
 ALLOWED_HOSTS.append(".vercel.app")
 
-# Vercel handles HTTPS in front of Django.
+# Auto-add Render external hostname when deployed on Render
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
+]
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+# Reverse proxy HTTPS header (Render / Vercel)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # --------------------------------------------------------------------------
@@ -51,6 +66,7 @@ INSTALLED_APPS = [
 # --------------------------------------------------------------------------
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -85,23 +101,28 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # --------------------------------------------------------------------------
-# Database
-# Neon PostgreSQL on Vercel
-# SQLite locally
-# MySQL if configured
+# Database:
+#   1. DATABASE_URL (Neon PostgreSQL / Render PostgreSQL)
+#   2. MYSQL_DATABASE (XAMPP / phpMyAdmin)
+#   3. SQLite (local zero-setup fallback)
 # --------------------------------------------------------------------------
-
-if os.environ.get("DATABASE_URL"):
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if DATABASE_URL:
     import dj_database_url
 
+    # Require SSL for Neon or when DB_SSL_REQUIRE=1; otherwise respect URL sslmode.
+    ssl_require = (
+        "neon.tech" in DATABASE_URL
+        or os.environ.get("DB_SSL_REQUIRE", "0") == "1"
+    )
     DATABASES = {
         "default": dj_database_url.config(
-            default=os.environ["DATABASE_URL"],
+            default=DATABASE_URL,
             conn_max_age=600,
-            ssl_require=True,
+            conn_health_checks=True,
+            ssl_require=ssl_require,
         )
     }
-
 elif os.environ.get("MYSQL_DATABASE"):
     DATABASES = {
         "default": {
@@ -114,7 +135,6 @@ elif os.environ.get("MYSQL_DATABASE"):
             "OPTIONS": {"charset": "utf8mb4"},
         }
     }
-
 else:
     DATABASES = {
         "default": {
@@ -147,17 +167,38 @@ USE_TZ = True
 # --------------------------------------------------------------------------
 # Static & Media Files
 # --------------------------------------------------------------------------
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "media/"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Serve media files directly through Django (helpful for simple single-service deploys
+# like Render's free tier). Set SERVE_MEDIA=0 if using an external bucket/CDN.
+SERVE_MEDIA = os.environ.get("SERVE_MEDIA", "1") == "1"
 
 # Private credential documents
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --------------------------------------------------------------------------
+# Production security defaults (enabled automatically when DEBUG=False)
+# --------------------------------------------------------------------------
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # --------------------------------------------------------------------------
 # MediStory Options
