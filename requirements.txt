@@ -1,3 +1,6 @@
 Django>=5.0,<5.3
-# Only needed if you switch to MySQL (XAMPP): see README.md
+dj-database-url>=2.2,<3.0
+psycopg[binary]>=3.2,<4.0
+
+# Only needed if you switch to MySQL (XAMPP)
 # mysqlclient>=2.2
