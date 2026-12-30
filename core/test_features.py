@@ -1,12 +1,13 @@
-"""Tests for doctor verification, the administrator panel, and followers / private messaging."""
+"""Tests for doctor verification, the admin panel, messaging/follows, the source finder and the PWA."""
 import json
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
+from . import assist
 from .models import Disease, Follow, Message, Story
 
 User = get_user_model()
@@ -143,11 +144,14 @@ class VerificationTests(TestCase):
         self.login(other)
         self.assertEqual(self.client.get(url).status_code, 404)
         self.login(self.doctor)
-        self.assertEqual(self.client.get(url).status_code, 200)
+        r1 = self.client.get(url)
+        self.assertEqual(r1.status_code, 200)
+        r1.close()
         self.login(self.admin)
         res = self.client.get(url)
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res["X-Content-Type-Options"], "nosniff")
+        res.close()
 
 
 class MessagingTests(TestCase):
@@ -243,3 +247,130 @@ class MessagingTests(TestCase):
         res = self.client.get(reverse("api_thread", args=[self.doctor.pk]))
         self.assertEqual(res.json()["messages"][0]["body"], "<script>alert(1)</script>")
         self.assertEqual(res["Content-Type"], "application/json")
+
+
+class AssistParsingTests(SimpleTestCase):
+    PUBMED = {"result": {"uids": ["123", "456"],
+        "123": {"title": "Salt and blood pressure.", "authors": [{"name": "Lee A"}, {"name": "Kim B"}, {"name": "Roy C"}, {"name": "Das D"}],
+                "source": "Hypertension", "pubdate": "2021 Jan", "articleids": [{"idtype": "doi", "value": "10.1/abc"}]},
+        "456": {"title": "", "authors": []}}}
+    MEDLINE = b"""<?xml version="1.0"?><nlmSearchResult><list>
+      <document url="https://medlineplus.gov/highbloodpressure.html"><content name="title">High &lt;span&gt;Blood&lt;/span&gt; Pressure</content>
+      <content name="FullSummary">&lt;p&gt;Blood pressure is the force...&lt;/p&gt;</content></document>
+      <document url="http://evil.example/x"><content name="title">Bad</content></document></list></nlmSearchResult>"""
+
+    def test_pubmed_summary_parsing(self):
+        items = assist.parse_pubmed_summary(self.PUBMED)
+        self.assertEqual(len(items), 1)  # the entry with no title is dropped
+        self.assertIn("Lee A, Kim B, Roy C et al", items[0]["citation"])
+        self.assertIn("PMID: 123", items[0]["citation"])
+        self.assertEqual(items[0]["url"], "https://pubmed.ncbi.nlm.nih.gov/123/")
+
+    def test_medlineplus_parsing_strips_html_and_foreign_hosts(self):
+        items = assist.parse_medlineplus(self.MEDLINE)
+        self.assertEqual([i["title"] for i in items], ["High Blood Pressure"])
+        self.assertNotIn("<", items[0]["summary"])
+
+    def test_query_validation(self):
+        for bad in ("", "ab", "x" * 201, "   "):
+            with self.assertRaises(assist.AssistError):
+                assist.clean_query(bad)
+        self.assertEqual(assist.clean_query("  high   blood  pressure "), "high blood pressure")
+
+    def test_api_key_stays_server_side(self):
+        with mock.patch.dict("os.environ", {"NCBI_API_KEY": "SECRET123"}):
+            self.assertIn("api_key=SECRET123", assist._ncbi_params({"db": "pubmed"}))
+
+
+class AssistEndpointTests(TestCase):
+    def setUp(self):
+        self.doctor = mk("doc@example.com", "doctor", verified=True)
+        self.patient = mk("pat@example.com", "user")
+
+    def test_requires_doctor(self):
+        self.client.login(email=self.patient.email, password=PASSWORD)
+        self.assertEqual(self.client.get(reverse("doctor_assist"), {"q": "asthma"}).status_code, 302)
+
+    def test_returns_sources_and_never_leaks_key(self):
+        self.client.login(email=self.doctor.email, password=PASSWORD)
+        fake = {"query": "asthma", "sources": [{"type": "PubMed", "title": "T", "citation": "C", "url": "https://x"}]}
+        with mock.patch.dict("os.environ", {"NCBI_API_KEY": "SECRET123"}), \
+             mock.patch("core.assist.find_sources", return_value=fake):
+            res = self.client.get(reverse("doctor_assist"), {"q": "asthma"})
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn("SECRET123", res.content.decode())
+
+    def test_upstream_failure_is_a_clean_error(self):
+        self.client.login(email=self.doctor.email, password=PASSWORD)
+        with mock.patch("core.assist.find_sources", side_effect=assist.AssistError("down")):
+            res = self.client.get(reverse("doctor_assist"), {"q": "asthma attack"})
+        self.assertEqual(res.status_code, 502)
+        self.assertEqual(res.json()["error"], "down")
+
+    def test_short_query_rejected(self):
+        self.client.login(email=self.doctor.email, password=PASSWORD)
+        self.assertEqual(self.client.get(reverse("doctor_assist"), {"q": "a"}).status_code, 400)
+
+
+class PwaTests(TestCase):
+    def test_manifest(self):
+        res = self.client.get(reverse("pwa_manifest"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res["Content-Type"], "application/manifest+json")
+        data = json.loads(res.content)
+        self.assertEqual(data["display"], "standalone")
+        self.assertEqual(data["scope"], "/")
+        sizes = {i["sizes"] for i in data["icons"]}
+        self.assertTrue({"192x192", "512x512"} <= sizes)
+        self.assertTrue(any(i["purpose"] == "maskable" for i in data["icons"]))
+
+    def test_service_worker_scope_and_content(self):
+        res = self.client.get(reverse("service_worker"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res["Service-Worker-Allowed"], "/")
+        self.assertIn("javascript", res["Content-Type"])
+        self.assertEqual(res["Cache-Control"], "no-cache")
+        body = res.content.decode()
+        self.assertIn("/offline/", body)
+        self.assertIn("request.method !== 'GET'", body)
+        for private in ("/api/", "/messages", "/credentials"):
+            self.assertNotIn(f"cache.put('{private}", body)
+
+    def test_offline_page_is_public_and_self_contained(self):
+        res = self.client.get(reverse("offline"))
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, "cdn.tailwindcss.com")
+
+    def test_pages_offer_no_install_and_set_theme_colour(self):
+        res = self.client.get(reverse("home"))
+        self.assertNotContains(res, 'rel="manifest"')
+        self.assertContains(res, 'name="theme-color"')
+        self.assertContains(res, "viewport-fit=cover")
+
+
+class AccessibilityContractTests(TestCase):
+    def test_landing_page_has_skip_link_target_and_lang(self):
+        res = self.client.get(reverse("home"))
+        self.assertContains(res, 'href="#main"')
+        self.assertContains(res, 'id="main"')
+        self.assertContains(res, '<html lang="en">')
+
+    def test_scene_reader_uses_tab_pattern_and_alt_text(self):
+        doctor = mk("doc@example.com", "doctor", verified=True)
+        disease = disease_for(doctor)
+        story = Story.objects.create(doctor=doctor, disease=disease, title="T", description="D")
+        story.scenes.create(title="Scene A", narration="n", medical_explanation="m", scene_order=1,
+                            image="scenes/a.png", image_alt="A garden hose with water spraying")
+        mk("pat@example.com", "user")
+        self.client.login(email="pat@example.com", password=PASSWORD)
+        res = self.client.get(reverse("user_story_detail", args=[story.pk]))
+        self.assertContains(res, 'role="tablist"')
+        self.assertContains(res, 'aria-controls="scene-panel-0"')
+        self.assertContains(res, 'role="tabpanel"')
+        self.assertContains(res, 'alt="A garden hose with water spraying"')
+
+    def test_form_errors_are_linked_to_fields(self):
+        mk("pat@example.com", "user")
+        res = self.client.post(reverse("register"), {"name": "", "email": "bad", "password": "1", "confirm_password": "2", "role": "user"})
+        self.assertContains(res, 'role="alert"')
+        self.assertContains(res, 'aria-invalid="true"')

@@ -2,6 +2,7 @@ from django import forms
 
 from .forms_base import TailwindFormMixin
 from .models import CATEGORIES, Disease, DiseaseRequest, Question, Scene, Story
+from .sniff import IMAGE_MAX_BYTES, VIDEO_MAX_BYTES
 from .uploads import SafeImageField, SafeVideoField
 
 
@@ -41,24 +42,26 @@ class StoryForm(TailwindFormMixin, forms.ModelForm):
 
 
 class SceneForm(TailwindFormMixin, forms.ModelForm):
-    image = SafeImageField(required=False, prefix="scene", label="Scene image")
-    video = SafeVideoField(required=False, prefix="scene_video", label="Scene video (optional)")
+    image = SafeImageField(required=False, prefix="scene", label="Image (optional)",
+                           help_text="Up to 5 MB. JPG, PNG, WEBP, GIF, BMP or AVIF.")
+    video = SafeVideoField(required=False, prefix="scene_video", label="Video (optional)",
+                           help_text="Up to 100 MB. MP4, WebM, OGG or MOV.")
+    remove_image = forms.BooleanField(required=False, label="Remove the current image")
     remove_video = forms.BooleanField(required=False, label="Remove the current video")
 
     class Meta:
         model = Scene
-        fields = ["title", "narration", "medical_explanation", "scene_order", "image", "video"]
-        labels = {"scene_order": "Scene order"}
-        widgets = {
-            "narration": forms.Textarea(attrs={"rows": 4}),
-            "medical_explanation": forms.Textarea(attrs={"rows": 4}),
-        }
+        fields = ["title", "image", "video"]
+        labels = {"title": "Scene title"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["scene_order"].widget.attrs["min"] = 1
-        if not (self.instance and self.instance.video):
-            del self.fields["remove_video"]
+        # The browser checks the same limits before uploading (see doctor/scene_form.html).
+        self.fields["image"].widget.attrs["data-max-bytes"] = IMAGE_MAX_BYTES
+        self.fields["video"].widget.attrs["data-max-bytes"] = VIDEO_MAX_BYTES
+        for name in ("image", "video"):
+            if not getattr(self.instance, name):
+                del self.fields[f"remove_{name}"]
 
 
 class DiseaseRequestForm(TailwindFormMixin, forms.ModelForm):
@@ -78,7 +81,7 @@ class QuestionForm(TailwindFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["disease"].queryset = Disease.objects.order_by("name")
+        self.fields["disease"].queryset = Disease.objects.filter(doctor__is_verified=True).order_by("name")
         self.fields["disease"].required = False
         self.fields["disease"].empty_label = "Not about a specific disease"
 

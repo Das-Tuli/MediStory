@@ -8,8 +8,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Core
 # --------------------------------------------------------------------------
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me-before-deploying")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+# Debug is off by default on Vercel and on by default on your own computer.
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if os.environ.get("VERCEL") else "1") == "1"
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+ALLOWED_HOSTS.append(".vercel.app")
+# Vercel handles HTTPS in front of Django.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

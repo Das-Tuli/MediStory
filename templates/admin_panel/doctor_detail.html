@@ -47,7 +47,7 @@
           <button type="submit" name="action" value="approve" class="{% btn 'success' %}">Approve doctor</button>
           <button type="submit" name="action" value="reject" class="{% btn 'danger' %}">Reject</button>
         {% else %}
-          <button type="submit" name="action" value="revoke" class="{% btn 'danger-soft' %}" onclick="return confirm('Revoke verification? Their content will be hidden from patients.');">Revoke verification</button>
+          <button type="submit" name="action" value="revoke" class="{% btn 'danger-soft' %}" onclick="return confirm('Revoke verification? Their content will be hidden from users.');">Revoke verification</button>
         {% endif %}
       </div>
     </form>

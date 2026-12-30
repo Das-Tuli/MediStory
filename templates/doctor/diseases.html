@@ -1,12 +1,12 @@
 {% extends "doctor/base.html" %}
 {% load ui %}
 
-{% block title %}My diseases{% endblock %}
+{% block title %}Conditions I cover{% endblock %}
 
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold text-slate-900">My diseases</h1>
+    <h1 class="text-2xl font-bold text-slate-900">Conditions I cover</h1>
     <p class="text-sm text-slate-600">Diseases you have added. Each earns you contribution credit.</p>
   </div>
   <a href="{% url 'doctor_disease_add' %}" class="{% btn 'primary' %}">{% icon "plus" 16 %} Add disease</a>

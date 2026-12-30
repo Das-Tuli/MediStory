@@ -3,7 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from core import views_pwa
+
 urlpatterns = [
+    path("manifest.webmanifest", views_pwa.manifest, name="pwa_manifest"),
+    path("sw.js", views_pwa.service_worker, name="service_worker"),
+    path("offline/", views_pwa.offline, name="offline"),
     path("django-admin/", admin.site.urls),
     path("", include("accounts.urls")),
     path("", include("core.urls")),

@@ -4,98 +4,203 @@
 {% block title %}Medical stories that make sense{% endblock %}
 
 {% block body %}
-<div class="relative overflow-hidden bg-gradient-to-br from-white via-accent-50/60 to-white">
-  <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-accent-100 opacity-60 blur-3xl"></div>
+<header class="landing-nav-wrap">
+  <div class="landing-nav glass">
+    <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight">Medi<span class="text-sky-400">Story</span></a>
+    <nav class="landing-links" aria-label="Main navigation">
+      <a href="{% url 'user_diseases' %}">Diseases</a>
+      <a href="{% url 'user_stories' %}">Stories</a>
+      <a href="#features">How it helps</a>
+    </nav>
+    <div class="landing-actions">
+      <a href="#login" class="nav-ghost">Log in</a>
+      <a href="{% url 'register' %}" class="cta nav-cta">Register</a>
+    </div>
+  </div>
+</header>
 
-  <header class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
-    <a href="{% url 'home' %}" class="flex items-center gap-2 text-xl font-bold text-slate-900">
-      <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-500 text-white">{% icon "heart" 20 %}</span>
-      Medi<span class="text-accent-500">Story</span>
-    </a>
-    <a href="{% url 'register' %}" class="{% btn 'outline' 'sm' %}">Create account</a>
-  </header>
-
-  <section id="main" tabindex="-1" class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-6 lg:grid-cols-2 lg:pb-24">
-    <div class="space-y-6">
-      {% include "components/_messages.html" %}
-      <span class="{% badge 'accent' %}">Doctor-written · Patient-friendly</span>
-      <h1 class="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-        Medical conditions, explained as <span class="text-accent-500">simple stories</span>.
+<main id="main" tabindex="-1">
+  <section class="hero-body">
+    <div class="intro">
+      <span class="hero-pill">
+        <span class="hero-pill-dot" aria-hidden="true"></span>
+        Doctor-verified visual medicine
+      </span>
+      <h1 class="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+        Clear health answers from verified doctors
       </h1>
-      <p class="max-w-xl text-lg text-slate-600">
-        Verified doctors turn complicated diseases into everyday analogies, scene by scene.
-        Read, save and ask questions, in plain language.
+      <p class="mt-5 max-w-lg text-lg leading-relaxed">
+        See what a condition does inside your body, in plain language. Free to read, no account needed.
       </p>
-      <img src="{% static 'images/medistory_hero.png' %}" alt="A doctor explaining a medical story to a family"
-           class="hidden w-full max-w-lg rounded-3xl object-cover shadow-xl lg:block">
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="cta" href="{% url 'user_diseases' %}">Explore diseases</a>
+        <a class="cta alt" href="{% url 'user_stories' %}">Read explanations</a>
+      </div>
+      <div class="hero-metrics mt-10">
+        <div class="metric-item">
+          <span class="metric-value">Verified</span>
+          <span class="metric-label">Doctor-authored</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value">Visual</span>
+          <span class="metric-label">Scene-by-scene</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value">Open</span>
+          <span class="metric-label">Free to read</span>
+        </div>
+      </div>
     </div>
 
-    <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}' }">
-      <div class="rounded-3xl border border-slate-200/70 bg-white p-8 shadow-xl">
-        <h2 class="text-2xl font-bold text-slate-900">Welcome back</h2>
-        <p class="mt-1 text-sm text-slate-500">Log in to continue to your panel.</p>
+    <figure class="figure body-window">
+      <div class="body-sheen" aria-hidden="true"></div>
+      <svg viewBox="0 0 1152 2048" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Glass human body with glowing lungs and flowers">
+        <defs>
+          <clipPath id="lungs">
+            <polygon points="620,945 700,985 765,1085 842,1185 835,1320 795,1465 560,1548 498,1505 475,1380 492,1220 540,1075 565,985"/>
+            <polygon points="815,980 885,1045 945,1170 1000,1300 1035,1450 1028,1535 975,1545 945,1360 900,1200"/>
+          </clipPath>
+          <radialGradient id="brain-aura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffb347" stop-opacity="0.55"/>
+            <stop offset="45%" stop-color="#c084fc" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <image href="{% static 'img/body.webp' %}" width="1152" height="2048" preserveAspectRatio="xMidYMid meet"/>
+        <circle class="head-glow" cx="560" cy="285" r="230" fill="url(#brain-aura)"/>
+        <g class="breathe" clip-path="url(#lungs)">
+          <image href="{% static 'img/body.webp' %}" width="1152" height="2048" preserveAspectRatio="xMidYMid meet"/>
+        </g>
+        <g class="sparks">
+          <circle cx="630" cy="1215" r="2.5" style="animation-delay:-2.2s"/>
+          <circle cx="755" cy="1139" r="2.5" style="animation-delay:-0.4s"/>
+          <circle cx="715" cy="1341" r="3" style="animation-delay:-2.4s"/>
+          <circle cx="540" cy="1173" r="3.5" style="animation-delay:-1.6s"/>
+          <circle cx="658" cy="1381" r="3.5" style="animation-delay:-2.9s"/>
+          <circle cx="700" cy="1104" r="3" style="animation-delay:-1.0s"/>
+          <circle cx="752" cy="1203" r="2.5" style="animation-delay:-2.8s"/>
+          <circle cx="669" cy="1451" r="3" style="animation-delay:-0.6s"/>
+          <circle cx="592" cy="1179" r="3" style="animation-delay:-0.8s"/>
+          <circle cx="685" cy="1134" r="3" style="animation-delay:-1.5s"/>
+          <circle cx="721" cy="1163" r="3" style="animation-delay:-1.9s"/>
+          <circle cx="674" cy="1384" r="3" style="animation-delay:-0.6s"/>
+        </g>
+        <g class="head-sparks">
+          <circle cx="392" cy="312" r="3.4" fill="#ffb347" style="animation-delay:-0.5s"/>
+          <circle cx="406" cy="355" r="2.8" fill="#ff9e2c" style="animation-delay:-1.8s"/>
+          <circle cx="430" cy="272" r="2.6" fill="#fb923c" style="animation-delay:-3.1s"/>
+          <circle cx="478" cy="215" r="3.0" fill="#ff6be6" style="animation-delay:-1.1s"/>
+          <circle cx="566" cy="195" r="2.8" fill="#7dd3fc" style="animation-delay:-2.5s"/>
+          <circle cx="622" cy="162" r="2.6" fill="#f472b6" style="animation-delay:-0.3s"/>
+          <circle cx="685" cy="145" r="3.0" fill="#c084fc" style="animation-delay:-0.9s"/>
+          <circle cx="650" cy="255" r="2.6" fill="#fde047" style="animation-delay:-2.1s"/>
+          <circle cx="525" cy="365" r="2.8" fill="#86efac" style="animation-delay:-1.4s"/>
+          <circle cx="718" cy="210" r="2.6" fill="#67e8f9" style="animation-delay:-2.0s"/>
+          <circle cx="760" cy="260" r="2.5" fill="#93c5fd" style="animation-delay:-2.9s"/>
+          <circle cx="615" cy="335" r="2.5" fill="#f9a8d4" style="animation-delay:-0.7s"/>
+        </g>
+        <g class="pulses">
+          <circle r="6"><animateMotion dur="4.2s" begin="0.0s" repeatCount="indefinite" path="M625 900C615 780 620 720 650 655C672 600 700 530 778 522"/></circle>
+          <circle r="5"><animateMotion dur="4.2s" begin="1.4s" repeatCount="indefinite" path="M625 760C610 640 570 585 470 562"/></circle>
+          <circle r="5"><animateMotion dur="4.2s" begin="2.8s" repeatCount="indefinite" path="M650 668C730 645 710 560 800 540S860 535 880 540"/></circle>
+          <circle r="4.5"><animateMotion dur="5.0s" begin="0.6s" repeatCount="indefinite" path="M645 480C640 385 605 295 545 215"/></circle>
+          <circle r="4"><animateMotion dur="5.4s" begin="2.2s" repeatCount="indefinite" path="M590 445C520 390 445 360 398 312"/></circle>
+          <circle r="4"><animateMotion dur="4.8s" begin="3.4s" repeatCount="indefinite" path="M615 470C650 365 715 280 765 235"/></circle>
+        </g>
+      </svg>
+    </figure>
+  </section>
 
-        <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
-          <button type="button" @click="role = 'user'" :aria-pressed="(role === 'user').toString()"
-                  :class="role === 'user' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500'"
-                  class="rounded-lg py-2 text-sm font-semibold transition">I'm a patient</button>
-          <button type="button" @click="role = 'doctor'" :aria-pressed="(role === 'doctor').toString()"
-                  :class="role === 'doctor' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-500'"
-                  class="rounded-lg py-2 text-sm font-semibold transition">I'm a doctor</button>
-        </div>
-
-        <form method="post" class="mt-6 space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="role" value="{{ active_role }}" :value="role">
-          {% if error %}
-            <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ error }}</p>
-          {% endif %}
-          <div class="space-y-1.5">
-            <label for="email" class="block text-sm font-medium text-slate-700">Email address</label>
-            <input id="email" name="email" type="email" required autocomplete="email" value="{{ request.POST.email }}"
-                   class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-200">
-          </div>
-          <div class="space-y-1.5">
-            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
-            <input id="password" name="password" type="password" required autocomplete="current-password"
-                   class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-200">
-          </div>
-          <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
-                  :class="role === 'doctor' ? 'bg-sky-700 hover:bg-sky-800' : 'bg-red-700 hover:bg-red-800'">
-            <span x-text="role === 'doctor' ? 'Log in as doctor' : 'Log in as patient'">Log in</span>
-          </button>
-        </form>
-
-        <p class="mt-6 text-center text-sm text-slate-500">
-          New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-red-700 hover:underline">Create an account</a>
-        </p>
+  <section id="features" class="mx-auto max-w-6xl px-6 py-16">
+    <div class="text-center">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300/80">Why MediStory</p>
+      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">How MediStory helps</h2>
+      <p class="mx-auto mt-3 max-w-xl text-base">Complex clinical conditions translated into calm, visual stories you can actually understand.</p>
+    </div>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <div class="rounded-2xl bg-white p-7">
+        <span class="grid h-12 w-12 place-items-center rounded-xl bg-rose-500/15 text-rose-300">{% icon "book" 24 %}</span>
+        <h3 class="mt-5 text-lg font-semibold">Stories, not jargon</h3>
+        <p class="mt-2 text-sm leading-relaxed">Each condition is told scene by scene with clear illustrations and video.</p>
+      </div>
+      <div class="rounded-2xl bg-white p-7">
+        <span class="grid h-12 w-12 place-items-center rounded-xl bg-sky-500/15 text-sky-300">{% icon "user" 24 %}</span>
+        <h3 class="mt-5 text-lg font-semibold">Written by doctors</h3>
+        <p class="mt-2 text-sm leading-relaxed">Verified doctors author diseases, stories, and scenes, earning contributor badges.</p>
+      </div>
+      <div class="rounded-2xl bg-white p-7">
+        <span class="grid h-12 w-12 place-items-center rounded-xl bg-amber-500/15 text-amber-300">{% icon "chat" 24 %}</span>
+        <h3 class="mt-5 text-lg font-semibold">Ask and request</h3>
+        <p class="mt-2 text-sm leading-relaxed">Ask a doctor a question directly, or request a condition you want explained next.</p>
       </div>
     </div>
   </section>
-</div>
 
-<section class="mx-auto max-w-6xl px-4 py-16">
-  <h2 class="text-center text-3xl font-bold text-slate-900">How MediStory helps</h2>
-  <div class="mt-10 grid gap-6 md:grid-cols-3">
-    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-      <span class="grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-500">{% icon "book" 24 %}</span>
-      <h3 class="mt-4 text-lg font-semibold">Stories, not jargon</h3>
-      <p class="mt-2 text-sm text-slate-600">Each condition is told scene by scene with pictures and a plain-language medical note.</p>
-    </div>
-    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-      <span class="grid h-12 w-12 place-items-center rounded-xl bg-sky-50 text-sky-500">{% icon "user" 24 %}</span>
-      <h3 class="mt-4 text-lg font-semibold">Written by doctors</h3>
-      <p class="mt-2 text-sm text-slate-600">Doctors add diseases, stories and scenes, and earn contributor badges for helping patients.</p>
-    </div>
-    <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-      <span class="grid h-12 w-12 place-items-center rounded-xl bg-amber-50 text-amber-500">{% icon "chat" 24 %}</span>
-      <h3 class="mt-4 text-lg font-semibold">Ask and request</h3>
-      <p class="mt-2 text-sm text-slate-600">Ask a doctor a question, or request a condition you want explained next.</p>
-    </div>
-  </div>
-</section>
+  <section id="login" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-16">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="space-y-4 lg:col-span-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300/80">Your Panel</p>
+        <h2 class="text-3xl font-bold leading-tight">Sign in to save stories &amp; ask doctors</h2>
+        <p class="text-base leading-relaxed">Switch between Patient, Doctor, and Administrator portals from one place.</p>
+        <ul class="space-y-2.5 pt-2 text-sm text-sky-100/80">
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Bookmark conditions &amp; visual stories</li>
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Follow verified doctors &amp; send questions</li>
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Publish scenes &amp; earn badges as a doctor</li>
+        </ul>
+      </div>
 
-<footer class="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
+      <div class="lg:col-span-7">
+        <div class="mx-auto mb-4 w-full max-w-md">{% include "components/_messages.html" %}</div>
+        <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}' }">
+          <div class="rounded-3xl bg-white p-8">
+            <h3 class="text-2xl font-bold">Welcome back</h3>
+            <p class="mt-1 text-sm">Log in to continue to your panel.</p>
+
+            <div class="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
+              <button type="button" @click="role = 'user'" :aria-pressed="(role === 'user').toString()"
+                      :class="role === 'user' ? 'bg-white shadow-sm' : 'opacity-70'"
+                      class="rounded-lg py-2 text-sm font-semibold transition">User</button>
+              <button type="button" @click="role = 'doctor'" :aria-pressed="(role === 'doctor').toString()"
+                      :class="role === 'doctor' ? 'bg-white shadow-sm' : 'opacity-70'"
+                      class="rounded-lg py-2 text-sm font-semibold transition">Doctor</button>
+              <button type="button" @click="role = 'admin'" :aria-pressed="(role === 'admin').toString()"
+                      :class="role === 'admin' ? 'bg-white shadow-sm' : 'opacity-70'"
+                      class="rounded-lg py-2 text-sm font-semibold transition">Admin</button>
+            </div>
+
+            <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}#login" class="mt-6 space-y-4">
+              {% csrf_token %}
+              <input type="hidden" name="role" value="{{ active_role }}" :value="role">
+              {% if error %}
+                <p role="alert" class="rounded-xl border border-red-400/30 bg-red-500/15 px-4 py-3 text-sm text-red-200">{{ error }}</p>
+              {% endif %}
+              <div class="space-y-1.5">
+                <label for="email" class="block text-sm font-medium">Email address</label>
+                <input id="email" name="email" type="email" required autocomplete="email" value="{{ request.POST.email }}"
+                       class="block w-full rounded-xl px-4 py-2.5 text-sm shadow-sm focus:outline-none">
+              </div>
+              <div class="space-y-1.5">
+                <label for="password" class="block text-sm font-medium">Password</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password"
+                       class="block w-full rounded-xl px-4 py-2.5 text-sm shadow-sm focus:outline-none">
+              </div>
+              <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
+                      :class="{ user: 'pink-violet-btn', doctor: 'doc-btn', admin: 'bg-slate-700 hover:bg-slate-600' }[role]">
+                <span x-text="{ user: 'User login', doctor: 'Doctor login', admin: 'Admin login' }[role]">Log in</span>
+              </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm" x-show="role !== 'admin'">
+              New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-sky-300 hover:underline">Create an account</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="mt-8 border-t py-8 text-center text-sm">
   <p>&copy; MediStory. For education only; it does not replace professional medical advice.</p>
 </footer>
 {% endblock %}

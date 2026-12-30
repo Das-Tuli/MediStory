@@ -21,4 +21,6 @@
     <a href="{% url 'doctor_stories' %}" class="{% btn 'outline' %}">Cancel</a>
   </div>
 </form>
+
+<div class="max-w-3xl">{% include "components/_assist_panel.html" with target=form.description.id_for_label seed=form.title.id_for_label %}</div>
 {% endblock %}

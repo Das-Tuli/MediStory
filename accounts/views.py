@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.models import Bookmark, Feedback, Question
@@ -20,14 +21,16 @@ def role_home(user):
 
 
 def home(request):
-    """Public landing page + login for patients and doctors."""
+    """Public landing page + login for patients, doctors and administrators."""
     if request.user.is_authenticated:
         return role_home(request.user)
 
     error = ""
     active_role = "user"
     if request.method == "POST":
-        active_role = "doctor" if request.POST.get("role") == "doctor" else "user"
+        active_role = request.POST.get("role")
+        if active_role not in User.Role.values:
+            active_role = "user"
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
         if not email or not password:
@@ -36,6 +39,9 @@ def home(request):
             account = authenticate(request, email=email, password=password)
             if account is not None and (account.role == active_role or account.role == User.Role.ADMIN):
                 login(request, account)
+                target = request.GET.get("next", "")
+                if account.role == User.Role.USER and url_has_allowed_host_and_scheme(target, {request.get_host()}):
+                    return redirect(target)
                 return role_home(account)
             error = "Invalid email or password. Please try again."
 

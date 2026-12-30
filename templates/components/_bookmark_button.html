@@ -1,5 +1,5 @@
 {% load ui %}<button type="button"
-        hx-post="{% url 'api_bookmark' story.pk %}" hx-target="this" hx-swap="outerHTML"
+        {% if request.user.is_authenticated %}hx-post="{% url 'api_bookmark' story.pk %}" hx-target="this" hx-swap="outerHTML"{% else %}data-login="save this story"{% endif %}
         aria-pressed="{% if bookmarked %}true{% else %}false{% endif %}"
         class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition
                {% if bookmarked %}border-amber-200 bg-amber-50 text-amber-700{% else %}border-slate-200 bg-white text-slate-500 hover:border-amber-200 hover:text-amber-700{% endif %}">

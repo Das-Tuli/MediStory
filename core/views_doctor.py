@@ -1,5 +1,8 @@
 """Doctor panel views."""
 from django.contrib import messages
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.db import transaction
 from django.db.models import Avg, Case, Count, IntegerField, Q, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse as _url
@@ -90,7 +93,7 @@ def browse_story_detail(request, pk):
 
 
 # --------------------------------------------------------------------------
-# My diseases
+# Conditions I cover
 # --------------------------------------------------------------------------
 @doctor_required
 def diseases(request):
@@ -230,24 +233,39 @@ def scenes(request):
     return render(request, "doctor/scenes.html", context)
 
 
+def _ordered_scenes(story_id):
+    """Lock the story (inside a transaction) and return its scenes in display order."""
+    Story.objects.select_for_update().get(pk=story_id)
+    return list(Scene.objects.filter(story_id=story_id))
+
+
+def _renumber(ordered):
+    """Store positions as 1..n. Uses update() so reordering does not count as editing a scene."""
+    for position, scene in enumerate(ordered, start=1):
+        if (scene.scene_order, scene.scene_number) != (position, position):
+            Scene.objects.filter(pk=scene.pk).update(scene_order=position, scene_number=position)
+
+
 @verified_doctor_required
 def scene_add(request):
     raw_id = request.GET.get("story_id") or request.POST.get("story_id") or ""
     story = get_object_or_404(Story, pk=int(raw_id) if raw_id.isdigit() else 0, doctor=request.user)
-    next_order = (story.scenes.order_by("-scene_order").values_list("scene_order", flat=True).first() or 0) + 1
 
     if request.method == "POST":
         form = SceneForm(request.POST, request.FILES)
         if form.is_valid():
-            scene = form.save(commit=False)
-            scene.story = story
-            scene.scene_number = scene.scene_order
-            scene.save()
-            record_points(request.user, scene.pk, "scene_created", POINTS_SCENE)
-            messages.success(request, "Scene added successfully.")
+            with transaction.atomic():
+                ordered = _ordered_scenes(story.pk)
+                scene = form.save(commit=False)
+                scene.story = story
+                scene.scene_order = max((s.scene_order for s in ordered), default=0) + 1
+                scene.scene_number = scene.scene_order
+                scene.save()
+                record_points(request.user, scene.pk, "scene_created", POINTS_SCENE)
+            messages.success(request, "Scene added.")
             return redirect(f"{_url('doctor_scenes')}?story_id={story.pk}")
     else:
-        form = SceneForm(initial={"scene_order": next_order})
+        form = SceneForm()
     return render(request, "doctor/scene_form.html", {"form": form, "story": story, "editing": False})
 
 
@@ -258,15 +276,40 @@ def scene_edit(request, pk):
         form = SceneForm(request.POST, request.FILES, instance=scene)
         if form.is_valid():
             updated = form.save(commit=False)
-            if form.cleaned_data.get("remove_video") and not request.FILES.get("video"):
+            new_image, new_video = "image" in request.FILES, "video" in request.FILES
+            if form.cleaned_data.get("remove_image") and not new_image:
+                updated.image = ""
+            if form.cleaned_data.get("remove_video") and not new_video:
                 updated.video = ""
-            updated.scene_number = updated.scene_order
+            # Alt text and captions describe the old file, so they do not carry over to a different one.
+            if new_image or not updated.image:
+                updated.image_alt = ""
+            if new_video or not updated.video:
+                updated.captions = ""
             updated.save()
-            messages.success(request, "Scene updated successfully.")
+            messages.success(request, "Scene updated.")
             return redirect(f"{_url('doctor_scenes')}?story_id={scene.story_id}")
     else:
         form = SceneForm(instance=scene)
+    # A failed POST leaves unsaved uploads on `scene`, so reload it for the previews.
+    scene = Scene.objects.select_related("story").get(pk=pk)
     return render(request, "doctor/scene_form.html", {"form": form, "story": scene.story, "scene": scene, "editing": True})
+
+
+@verified_doctor_required
+@require_POST
+def scene_move(request, pk):
+    scene = get_object_or_404(Scene, pk=pk, story__doctor=request.user)
+    step = {"up": -1, "down": 1}.get(request.POST.get("direction"))
+    if step:
+        with transaction.atomic():
+            ordered = _ordered_scenes(scene.story_id)
+            i = [s.pk for s in ordered].index(scene.pk)
+            j = i + step
+            if 0 <= j < len(ordered):
+                ordered[i], ordered[j] = ordered[j], ordered[i]
+                _renumber(ordered)
+    return redirect(f"{_url('doctor_scenes')}?story_id={scene.story_id}#scene-{scene.pk}")
 
 
 @doctor_required
@@ -274,13 +317,15 @@ def scene_edit(request, pk):
 def scene_delete(request, pk):
     scene = get_object_or_404(Scene, pk=pk, story__doctor=request.user)
     story_id = scene.story_id
-    scene.delete()
+    with transaction.atomic():
+        scene.delete()
+        _renumber(_ordered_scenes(story_id))
     messages.success(request, "Scene deleted.")
     return redirect(f"{_url('doctor_scenes')}?story_id={story_id}")
 
 
 # --------------------------------------------------------------------------
-# Requests from patients
+# Requests from users
 # --------------------------------------------------------------------------
 @doctor_required
 def requests_page(request):
@@ -313,7 +358,7 @@ def requests_page(request):
 
 
 # --------------------------------------------------------------------------
-# Patient questions
+# User questions
 # --------------------------------------------------------------------------
 def _questions_for(doctor):
     """Questions addressed to this doctor, or open questions about their diseases / no disease."""
@@ -327,7 +372,7 @@ def _questions_for(doctor):
 def questions(request):
     if request.method == "POST":
         if not request.user.is_verified:
-            messages.error(request, "Only verified doctors can answer patient questions.")
+            messages.error(request, "Only verified doctors can answer user questions.")
             return redirect("doctor_verification")
         pk = request.POST.get("question_id", "")
         answer = request.POST.get("answer", "").strip()
@@ -339,7 +384,7 @@ def questions(request):
                 question.answered_at = timezone.now()
                 question.doctor = request.user
                 question.save()
-                messages.success(request, "Your answer was sent to the patient.")
+                messages.success(request, "Your answer was sent to the user.")
         else:
             messages.error(request, "Please write an answer before sending.")
         return redirect("doctor_questions")
@@ -370,3 +415,32 @@ def contributions(request):
         "top_doctors": leaderboard()[:10],
     }
     return render(request, "doctor/contributions.html", context)
+
+
+# --------------------------------------------------------------------------
+# Content assist: suggest + cite sources (server-side call, no keys in the browser)
+# --------------------------------------------------------------------------
+ASSIST_LIMIT_PER_MINUTE = 12
+
+
+@doctor_required
+def assist_sources(request):
+    from . import assist
+
+    if request.method != "GET":
+        return JsonResponse({"error": "Use GET."}, status=405)
+    bucket = f"assist-rate-{request.user.pk}"
+    used = cache.get(bucket, 0)
+    if used >= ASSIST_LIMIT_PER_MINUTE:
+        return JsonResponse({"error": "Too many searches. Please wait a minute."}, status=429)
+    cache.set(bucket, used + 1, 60)
+    try:
+        query = assist.clean_query(request.GET.get("q", ""))
+        cache_key = "assist-" + __import__("hashlib").sha256(query.lower().encode()).hexdigest()
+        data = cache.get(cache_key)
+        if data is None:
+            data = assist.find_sources(query)
+            cache.set(cache_key, data, 60 * 60)
+    except assist.AssistError as exc:
+        return JsonResponse({"error": str(exc)}, status=400 if "characters" in str(exc) else 502)
+    return JsonResponse(data)

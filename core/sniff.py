@@ -5,8 +5,9 @@ reading the first bytes ("magic numbers") of the upload.
 """
 
 IMAGE_MAX_BYTES = 5 * 1024 * 1024      # 5 MB
-VIDEO_MAX_BYTES = 40 * 1024 * 1024     # 40 MB
+VIDEO_MAX_BYTES = 100 * 1024 * 1024    # 100 MB
 DOCUMENT_MAX_BYTES = 8 * 1024 * 1024   # 8 MB (credential scans / PDFs)
+CAPTION_MAX_BYTES = 512 * 1024         # 512 KB (WebVTT caption files)
 
 # ISO-media brands that belong to images, not videos (AVIF / HEIC family)
 _IMAGE_BRANDS = {b"avif", b"avis", b"heic", b"heix", b"hevc", b"mif1", b"msf1"}
@@ -51,3 +52,10 @@ def sniff_document(header: bytes):
         return "pdf"
     ext = sniff_image(header)
     return ext if ext in ("jpg", "png", "webp") else None
+
+
+def sniff_captions(header: bytes):
+    """WebVTT caption files start with the text WEBVTT (an optional UTF-8 byte-order mark is allowed)."""
+    if header.startswith(b"\xef\xbb\xbf"):
+        header = header[3:]
+    return "vtt" if header.startswith(b"WEBVTT") else None

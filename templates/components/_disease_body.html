@@ -15,7 +15,7 @@
           <p class="text-slate-500">{{ disease.doctor.specialization }}{% if disease.doctor.qualification %} · {{ disease.doctor.qualification }}{% endif %}</p>
         </div>
         <div class="ml-auto">
-          {% if can_like %}
+          {% if can_like or not request.user.is_authenticated %}
             {% include "components/_like_button.html" with kind="disease" pk=disease.pk liked=is_liked count=disease.like_count %}
           {% else %}
             <span class="text-sm text-slate-500">&#9825; {{ disease.like_count }} likes</span>

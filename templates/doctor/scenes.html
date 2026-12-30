@@ -4,7 +4,7 @@
 {% block title %}Scenes{% endblock %}
 
 {% block content %}
-{% include "components/_page_header.html" with title="Scenes" subtitle="Each scene has narration, a medical explanation, and optional media." %}
+{% include "components/_page_header.html" with title="Scenes" subtitle="Add a title, with an image, a video, both or neither. Users see scenes in this order." %}
 
 {% if not my_stories %}
   <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">
@@ -23,30 +23,31 @@
     {% if story %}<a href="{% url 'doctor_scene_add' %}?story_id={{ story.pk }}" class="{% btn 'primary' %}">{% icon "plus" 16 %} Add scene</a>{% endif %}
   </div>
 
-  <div class="grid gap-4">
+  <ol class="space-y-3">
     {% for sc in scenes %}
-    <article class="flex flex-col gap-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm sm:flex-row">
-      {% if sc.image %}
-        <img src="{{ sc.image_url }}" alt="" class="h-32 w-full rounded-xl object-cover sm:w-48">
-      {% else %}
-        <div class="grid h-32 w-full place-items-center rounded-xl bg-slate-100 text-xs text-slate-500 sm:w-48">No image</div>
-      {% endif %}
-      <div class="min-w-0 flex-1">
-        <p class="text-xs font-semibold uppercase tracking-wide text-accent-600">Scene {{ sc.scene_order }}{% if sc.video %} · has video{% endif %}</p>
-        <h3 class="font-semibold text-slate-900">{{ sc.title }}</h3>
-        <p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ sc.narration }}</p>
+    <li id="scene-{{ sc.pk }}" class="flex scroll-mt-24 flex-wrap items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+      <span class="w-6 shrink-0 text-center text-lg font-semibold text-slate-500">{{ forloop.counter }}</span>
+      {% if sc.image %}<img src="{{ sc.image_url }}" alt="" class="h-16 w-24 shrink-0 rounded-lg object-cover">{% endif %}
+      <div class="min-w-0 flex-1 basis-40">
+        <h3 class="break-words font-semibold text-slate-900">{{ sc.title }}</h3>
+        <p class="text-sm text-slate-500">{% if sc.image and sc.video %}Image and video{% elif sc.image %}Image{% elif sc.video %}Video{% else %}Title only{% endif %}</p>
       </div>
-      <div class="flex shrink-0 items-start gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <form method="post" action="{% url 'doctor_scene_move' sc.pk %}" class="flex gap-2">
+          {% csrf_token %}
+          <button type="submit" name="direction" value="up" class="{% btn 'outline' 'sm' %} disabled:opacity-40" aria-label="Move {{ sc.title }} up" {% if forloop.first %}disabled{% endif %}>Move up</button>
+          <button type="submit" name="direction" value="down" class="{% btn 'outline' 'sm' %} disabled:opacity-40" aria-label="Move {{ sc.title }} down" {% if forloop.last %}disabled{% endif %}>Move down</button>
+        </form>
         <a href="{% url 'doctor_scene_edit' sc.pk %}" class="{% btn 'outline' 'sm' %}">Edit</a>
         <form method="post" action="{% url 'doctor_scene_delete' sc.pk %}" onsubmit="return confirm('Delete this scene?');">
           {% csrf_token %}
           <button type="submit" class="{% btn 'danger-soft' 'sm' %}">Delete</button>
         </form>
       </div>
-    </article>
+    </li>
     {% empty %}
-    <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">This story has no scenes yet.</p>
+    <li class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">This story has no scenes yet. Use “Add scene” to create the first one.</li>
     {% endfor %}
-  </div>
+  </ol>
 {% endif %}
 {% endblock %}

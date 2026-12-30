@@ -25,10 +25,12 @@
     </div>
     {% if d.bio %}<p class="line-clamp-3 text-sm text-slate-600">{{ d.bio }}</p>{% endif %}
     <div class="mt-auto flex flex-wrap items-center gap-2">
+      {% if request.user.is_authenticated %}
       <button type="button" data-follow-url="{% url 'api_follow' d.pk %}" data-doctor="{{ d.pk }}"
               aria-pressed="{% if d.is_followed %}true{% else %}false{% endif %}"
               class="{% btn 'soft' 'sm' %}">{% if d.is_followed %}Following{% else %}Follow{% endif %}</button>
       <a href="{% url 'messages' %}?with={{ d.pk }}" class="{% btn 'outline' 'sm' %}">{% icon "send" 14 %} Message</a>
+      {% else %}<a href="{% url 'home' %}?next={{ request.path }}#login" class="{% btn 'soft' 'sm' %}">Log in to follow</a>{% endif %}
       <span class="ml-auto text-xs text-slate-500"><span data-follower-count="{{ d.pk }}">{{ d.follower_count }}</span> follower{{ d.follower_count|pluralize }}</span>
     </div>
   </article>

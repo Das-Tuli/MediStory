@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from accounts.decorators import user_required
+from accounts.decorators import public_or_user, user_required
 
 from .forms import DiseaseRequestForm, QuestionForm
 from .models import Bookmark, Disease, DiseaseRequest, Feedback, Question, Story
@@ -52,7 +52,7 @@ def dashboard(request):
     return render(request, "user/dashboard.html", context)
 
 
-@user_required
+@public_or_user
 def diseases(request):
     q = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
@@ -71,7 +71,7 @@ def diseases(request):
     return render(request, "user/diseases.html", context)
 
 
-@user_required
+@public_or_user
 def disease_detail(request, pk):
     disease = get_object_or_404(_disease_qs(), pk=pk)
     if request.method == "POST":
@@ -80,15 +80,15 @@ def disease_detail(request, pk):
 
     context = {
         "disease": disease,
-        "is_liked": disease.likes.filter(user=request.user).exists(),
+        "is_liked": request.user.is_authenticated and disease.likes.filter(user=request.user).exists(),
         "stories": _story_qs().filter(disease=disease),
         "feedback_list": Feedback.objects.filter(disease=disease).select_related("user"),
-        "already_reviewed": Feedback.objects.filter(disease=disease, user=request.user).exists(),
+        "already_reviewed": request.user.is_authenticated and Feedback.objects.filter(disease=disease, user=request.user).exists(),
     }
     return render(request, "user/disease_detail.html", context)
 
 
-@user_required
+@public_or_user
 def stories(request):
     q = request.GET.get("q", "").strip()
     disease_id = request.GET.get("disease", "").strip()
@@ -106,7 +106,7 @@ def stories(request):
     return render(request, "user/stories.html", context)
 
 
-@user_required
+@public_or_user
 def story_detail(request, pk):
     story = get_object_or_404(_story_qs(), pk=pk)
     if request.method == "POST":
@@ -116,10 +116,10 @@ def story_detail(request, pk):
     context = {
         "story": story,
         "scenes": story.scenes.all(),
-        "is_liked": story.likes.filter(user=request.user).exists(),
-        "is_bookmarked": Bookmark.objects.filter(user=request.user, story=story).exists(),
+        "is_liked": request.user.is_authenticated and story.likes.filter(user=request.user).exists(),
+        "is_bookmarked": request.user.is_authenticated and Bookmark.objects.filter(user=request.user, story=story).exists(),
         "feedback_list": Feedback.objects.filter(story=story).select_related("user"),
-        "already_reviewed": Feedback.objects.filter(story=story, user=request.user).exists(),
+        "already_reviewed": request.user.is_authenticated and Feedback.objects.filter(story=story, user=request.user).exists(),
     }
     return render(request, "user/story_detail.html", context)
 

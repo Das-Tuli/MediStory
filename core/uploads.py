@@ -7,7 +7,10 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 
 from .forms_base import FILE_CLASS
-from .sniff import DOCUMENT_MAX_BYTES, IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, sniff_document, sniff_image, sniff_video
+from .sniff import (
+    CAPTION_MAX_BYTES, DOCUMENT_MAX_BYTES, IMAGE_MAX_BYTES, VIDEO_MAX_BYTES,
+    sniff_captions, sniff_document, sniff_image, sniff_video,
+)
 
 
 def _read_header(f, size=32):
@@ -33,7 +36,7 @@ def process_image_upload(f, prefix="img"):
 
 def process_video_upload(f, prefix="video"):
     if f.size > VIDEO_MAX_BYTES:
-        raise ValidationError("Uploaded video exceeds the 40 MB maximum file size.")
+        raise ValidationError("Uploaded video exceeds the 100 MB maximum file size.")
     ext = sniff_video(_read_header(f))
     if ext is None:
         raise ValidationError("Invalid video format. Allowed formats: MP4, WEBM, OGG, MOV.")
@@ -47,6 +50,16 @@ def process_document_upload(f, prefix="doc"):
     ext = sniff_document(_read_header(f))
     if ext is None:
         raise ValidationError("Invalid document. Upload a PDF, JPG, PNG or WEBP file.")
+    f.name = _safe_name(prefix, ext)
+    return f
+
+
+def process_caption_upload(f, prefix="captions"):
+    if f.size > CAPTION_MAX_BYTES:
+        raise ValidationError("Caption file exceeds the 512 KB maximum file size.")
+    ext = sniff_captions(_read_header(f))
+    if ext is None:
+        raise ValidationError("Invalid caption file. Upload a WebVTT (.vtt) file that starts with WEBVTT.")
     f.name = _safe_name(prefix, ext)
     return f
 
@@ -96,4 +109,19 @@ class SafeDocumentField(forms.FileField):
         data = super().clean(data, initial)
         if isinstance(data, UploadedFile):
             data = process_document_upload(data, self.prefix)
+        return data
+
+
+class SafeCaptionField(forms.FileField):
+    """WebVTT captions for scene videos."""
+
+    def __init__(self, *args, prefix="captions", **kwargs):
+        self.prefix = prefix
+        kwargs.setdefault("widget", forms.FileInput(attrs={"accept": ".vtt,text/vtt", "class": FILE_CLASS}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        data = super().clean(data, initial)
+        if isinstance(data, UploadedFile):
+            data = process_caption_upload(data, self.prefix)
         return data

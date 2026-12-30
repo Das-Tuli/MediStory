@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts.decorators import user_required
+from accounts.decorators import public_or_user, user_required
 
 from .models import Follow, Message
 
@@ -167,7 +167,7 @@ def messages_page(request):
     return render(request, "social/messages.html", context)
 
 
-@user_required
+@public_or_user
 def doctors_directory(request):
     q = request.GET.get("q", "").strip()
     qs = User.objects.filter(role="doctor", is_verified=True, is_active=True).annotate(
@@ -175,7 +175,7 @@ def doctors_directory(request):
     )
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(specialization__icontains=q))
-    followed = set(Follow.objects.filter(user=request.user).values_list("doctor_id", flat=True))
+    followed = set(Follow.objects.filter(user_id=request.user.pk).values_list("doctor_id", flat=True))
     doctors = list(qs.order_by("name"))
     for d in doctors:
         d.is_followed = d.pk in followed

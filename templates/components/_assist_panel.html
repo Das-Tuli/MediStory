@@ -1,0 +1,15 @@
+{% load static %}
+<section data-assist data-assist-url="{% url 'doctor_assist' %}" data-assist-target="{{ target }}" data-assist-seed="{{ seed }}"
+         class="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-4" aria-labelledby="assist-heading">
+  <h2 id="assist-heading" class="text-sm font-semibold text-sky-900">Find medical sources</h2>
+  <p class="text-xs text-sky-900">Searches PubMed and MedlinePlus for references you can cite. It suggests sources only. Please read them and check your content yourself.</p>
+  <div class="flex gap-2">
+    <label for="assist-query" class="sr-only">Search medical sources</label>
+    <input id="assist-query" data-assist-query type="search" maxlength="200" placeholder="e.g. hypertension lifestyle treatment"
+           class="block w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
+    <button type="button" data-assist-search class="rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1">Search</button>
+  </div>
+  <p data-assist-status role="status" aria-live="polite" class="text-xs text-sky-900"></p>
+  <ul data-assist-results class="space-y-2"></ul>
+</section>
+<script src="{% static 'js/assist.js' %}" defer></script>

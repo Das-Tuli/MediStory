@@ -62,3 +62,18 @@ def verified_doctor_required(view):
         return view(request, *args, **kwargs)
 
     return wrapper
+
+
+def public_or_user(view):
+    """Guests may read. Any action (POST) needs a user account."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            if request.method == "POST":
+                return redirect(f"/?next={request.path}#login")
+        elif request.user.role != "user":
+            return redirect("home")
+        return view(request, *args, **kwargs)
+
+    return wrapper

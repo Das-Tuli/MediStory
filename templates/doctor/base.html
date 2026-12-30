@@ -27,13 +27,13 @@
 {% block nav %}
   {% include "components/_nav_link.html" with url_name="doctor_dashboard" names="doctor_dashboard" glyph="home" label="Dashboard" %}
   {% include "components/_nav_link.html" with url_name="doctor_browse_diseases" names="doctor_browse_diseases,doctor_browse_disease_detail,doctor_browse_stories,doctor_browse_story_detail" glyph="eye" label="Explore content" %}
-  {% include "components/_nav_link.html" with url_name="doctor_diseases" names="doctor_diseases,doctor_disease_add,doctor_disease_edit" glyph="heart" label="My diseases" %}
+  {% include "components/_nav_link.html" with url_name="doctor_diseases" names="doctor_diseases,doctor_disease_add,doctor_disease_edit" glyph="heart" label="Conditions I cover" %}
   {% include "components/_nav_link.html" with url_name="doctor_stories" names="doctor_stories,doctor_story_add,doctor_story_edit" glyph="book" label="My stories" %}
   {% include "components/_nav_link.html" with url_name="doctor_scenes" names="doctor_scenes,doctor_scene_add,doctor_scene_edit" glyph="grid" label="Scenes" %}
   {% include "components/_nav_link.html" with url_name="messages" names="messages" glyph="send" label="Messages" count=unread_messages %}
   {% include "components/_nav_link.html" with url_name="doctor_requests" names="doctor_requests" glyph="inbox" label="Disease requests" %}
-  {% include "components/_nav_link.html" with url_name="doctor_questions" names="doctor_questions" glyph="chat" label="Patient questions" %}
-  {% include "components/_nav_link.html" with url_name="doctor_feedback" names="doctor_feedback" glyph="star" label="Patient feedback" %}
+  {% include "components/_nav_link.html" with url_name="doctor_questions" names="doctor_questions" glyph="chat" label="User questions" %}
+  {% include "components/_nav_link.html" with url_name="doctor_feedback" names="doctor_feedback" glyph="star" label="User feedback" %}
   {% include "components/_nav_link.html" with url_name="doctor_contributions" names="doctor_contributions" glyph="trophy" label="My contributions" %}
   {% include "components/_nav_link.html" with url_name="doctor_verification" names="doctor_verification" glyph="shield" label="Verification" %}
   {% include "components/_nav_link.html" with url_name="doctor_profile" names="doctor_profile" glyph="user" label="My profile" %}

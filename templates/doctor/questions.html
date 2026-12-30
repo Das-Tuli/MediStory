@@ -1,10 +1,10 @@
 {% extends "doctor/base.html" %}
 {% load ui humanize %}
 
-{% block title %}Patient questions{% endblock %}
+{% block title %}User questions{% endblock %}
 
 {% block content %}
-{% include "components/_page_header.html" with title="Patient questions" subtitle="Questions addressed to you, or open questions about your diseases." %}
+{% include "components/_page_header.html" with title="User questions" subtitle="Questions addressed to you, or open questions about your diseases." %}
 
 <div class="grid gap-4">
   {% for q in questions %}

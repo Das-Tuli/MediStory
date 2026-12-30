@@ -60,10 +60,13 @@ class Scene(models.Model):
     story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="scenes")
     scene_number = models.PositiveIntegerField(default=1)
     title = models.CharField(max_length=200)
-    narration = models.TextField()
-    medical_explanation = models.TextField()
+    # Legacy text: no longer on the scene form, kept so older scenes lose nothing.
+    narration = models.TextField(blank=True)
+    medical_explanation = models.TextField(blank=True)
     image = models.FileField(upload_to="scenes/", blank=True)
     video = models.FileField(upload_to="scenes/", blank=True)
+    image_alt = models.CharField(max_length=250, blank=True, help_text="Describe the picture for people who cannot see it.")
+    captions = models.FileField(upload_to="scenes/", blank=True)
     scene_order = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -176,8 +179,8 @@ class DoctorPoint(models.Model):
         "disease_created": "Added a disease",
         "story_created": "Created a story",
         "scene_created": "Added a scene",
-        "disease_like": "A patient liked your disease",
-        "story_like": "A patient liked your story",
+        "disease_like": "A user liked your disease",
+        "story_like": "A user liked your story",
         "five_star_feedback": "Received 5-star feedback",
     }
 

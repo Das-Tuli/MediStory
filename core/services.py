@@ -58,7 +58,7 @@ def attach_like_state(objects, user, kind):
     """Add an `is_liked` flag to each disease/story for the given patient."""
     objects = list(objects)
     field = "disease_id" if kind == "disease" else "story_id"
-    liked = set(
+    liked = set() if not user.is_authenticated else set(
         Like.objects.filter(user=user, **{f"{field}__in": [o.pk for o in objects]}).values_list(field, flat=True)
     )
     for obj in objects:

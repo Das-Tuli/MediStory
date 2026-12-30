@@ -1,6 +1,6 @@
 {% load ui %}
 {% if scenes %}
-<section x-data="{ i: 0, n: {{ scenes|length }}, go(k) { this.i = Math.max(0, Math.min(this.n - 1, k)); this.$nextTick(() => this.$refs['tab' + this.i].focus()); } }"
+<section x-data="{ init() { this.$watch('i', () => this.$root.querySelectorAll('video').forEach(v => v.pause())); }, i: 0, n: {{ scenes|length }}, go(k) { this.i = Math.max(0, Math.min(this.n - 1, k)); this.$nextTick(() => this.$refs['tab' + this.i].focus()); } }"
          class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm" aria-label="Story scenes">
   <div class="h-1.5 bg-slate-100">
     <div class="h-full bg-accent-500 transition-all duration-300" :style="'width:' + ((i + 1) / n * 100) + '%'"></div>
@@ -21,33 +21,28 @@
   </div>
 
   {% for sc in scenes %}
-  <div x-show="i === {{ forloop.counter0 }}" x-cloak role="tabpanel" id="scene-panel-{{ forloop.counter0 }}" aria-labelledby="scene-tab-{{ forloop.counter0 }}" tabindex="0" class="grid gap-6 p-6 lg:grid-cols-2">
-    <div class="space-y-4">
+  <div x-show="i === {{ forloop.counter0 }}" x-cloak role="tabpanel" id="scene-panel-{{ forloop.counter0 }}" aria-labelledby="scene-tab-{{ forloop.counter0 }}" tabindex="0" class="space-y-5 p-4 sm:p-6">
+    <h3 class="break-words text-xl font-bold text-slate-900 sm:text-2xl{% if not sc.image and not sc.video and not sc.narration and not sc.medical_explanation %} py-10 text-center{% endif %}">{{ sc.title }}</h3>
+    {% if sc.image or sc.video %}
+    <div class="grid items-start gap-4{% if sc.image and sc.video %} lg:grid-cols-2{% else %} mx-auto max-w-3xl{% endif %}">
       {% if sc.image %}
-        <img src="{{ sc.image_url }}" alt="Illustration for {{ sc.title }}" class="w-full rounded-xl border border-slate-100 object-cover">
-      {% else %}
-        <div class="grid aspect-video place-items-center rounded-xl bg-slate-100 text-sm text-slate-500">No illustration</div>
+        <img src="{{ sc.image_url }}" alt="{% if sc.image_alt %}{{ sc.image_alt }}{% else %}{{ sc.title }}{% endif %}" class="max-h-[32rem] w-full rounded-xl bg-slate-50 object-contain">
       {% endif %}
       {% if sc.video %}
-        <video controls preload="metadata" class="w-full rounded-xl bg-black" src="{{ sc.video.url }}" aria-label="Video for {{ sc.title }}">
-          Your browser does not support video playback. The narration for this scene is written beside it.
+        <video controls playsinline preload="metadata" class="max-h-[32rem] w-full rounded-xl bg-black" src="{{ sc.video.url }}" aria-label="Video for {{ sc.title }}">
+          {% if sc.captions %}<track kind="captions" src="{{ sc.captions.url }}" srclang="en" label="English captions" default>{% endif %}
+          Your browser does not support video playback.
         </video>
       {% endif %}
     </div>
-    <div class="space-y-4">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-wide text-accent-600">Scene {{ forloop.counter }} of {{ scenes|length }}</p>
-        <h3 class="mt-1 text-xl font-bold text-slate-900">{{ sc.title }}</h3>
-      </div>
-      <div class="rounded-xl border-l-4 border-amber-400 bg-amber-50 p-4">
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-700">The story</p>
-        <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ sc.narration }}</p>
-      </div>
-      <div class="rounded-xl border-l-4 border-sky-400 bg-sky-50 p-4">
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-700">What it means medically</p>
+    {% endif %}
+    {% if sc.narration %}<p class="mx-auto max-w-2xl whitespace-pre-line leading-relaxed text-slate-700">{{ sc.narration }}</p>{% endif %}
+    {% if sc.medical_explanation %}
+      <div class="mx-auto max-w-2xl rounded-xl bg-sky-50 p-4">
+        <p class="mb-1 text-sm font-semibold text-sky-800">What it means medically</p>
         <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ sc.medical_explanation }}</p>
       </div>
-    </div>
+    {% endif %}
   </div>
   {% endfor %}
 

@@ -1,8 +1,10 @@
 {% load ui humanize %}
 <section class="space-y-6 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
-  <h2 class="text-lg font-semibold text-slate-900">Patient feedback <span class="text-sm font-normal text-slate-500">({{ feedback_list|length }})</span></h2>
+  <h2 class="text-lg font-semibold text-slate-900">User feedback <span class="text-sm font-normal text-slate-500">({{ feedback_list|length }})</span></h2>
 
-  {% if can_review %}
+  {% if can_review and not request.user.is_authenticated %}
+    <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-700"><a class="font-semibold text-accent-600 underline" href="{% url 'home' %}?next={{ request.path }}#login">Log in</a> or <a class="font-semibold text-accent-600 underline" href="{% url 'register' %}">register</a> to comment.</p>
+  {% elif can_review %}
     {% if already_reviewed %}
       <p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">You have already shared your feedback here. Thank you!</p>
     {% else %}

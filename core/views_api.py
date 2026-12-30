@@ -12,13 +12,20 @@ def _patients_only(request):
     return user.is_authenticated and user.role == "user"
 
 
+def _login_needed(request):
+    response = HttpResponse("Please log in as a user to do this.", status=403)
+    if not request.user.is_authenticated:
+        response["HX-Redirect"] = "/#login"
+    return response
+
+
 @require_POST
 def like_toggle(request, kind, pk):
     if not _patients_only(request):
-        return HttpResponse("Please log in as a user to like content.", status=403)
+        return _login_needed(request)
     if kind not in ("disease", "story"):
         raise Http404
-    obj = get_object_or_404(Disease if kind == "disease" else Story, pk=pk)
+    obj = get_object_or_404(Disease if kind == "disease" else Story, pk=pk, doctor__is_verified=True)
 
     like, created = Like.objects.get_or_create(user=request.user, **{kind: obj})
     if created:
@@ -39,8 +46,8 @@ def like_toggle(request, kind, pk):
 @require_POST
 def bookmark_toggle(request, pk):
     if not _patients_only(request):
-        return HttpResponse("Please log in as a user to save stories.", status=403)
-    story = get_object_or_404(Story, pk=pk)
+        return _login_needed(request)
+    story = get_object_or_404(Story, pk=pk, doctor__is_verified=True)
 
     bookmark, created = Bookmark.objects.get_or_create(user=request.user, story=story)
     if not created:

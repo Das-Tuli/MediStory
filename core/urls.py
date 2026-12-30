@@ -29,11 +29,13 @@ urlpatterns = [
     path("doctor/scenes/", views_doctor.scenes, name="doctor_scenes"),
     path("doctor/scenes/add/", views_doctor.scene_add, name="doctor_scene_add"),
     path("doctor/scenes/<int:pk>/edit/", views_doctor.scene_edit, name="doctor_scene_edit"),
+    path("doctor/scenes/<int:pk>/move/", views_doctor.scene_move, name="doctor_scene_move"),
     path("doctor/scenes/<int:pk>/delete/", views_doctor.scene_delete, name="doctor_scene_delete"),
     path("doctor/requests/", views_doctor.requests_page, name="doctor_requests"),
     path("doctor/questions/", views_doctor.questions, name="doctor_questions"),
     path("doctor/feedback/", views_doctor.feedback, name="doctor_feedback"),
     path("doctor/contributions/", views_doctor.contributions, name="doctor_contributions"),
+    path("doctor/api/assist/", views_doctor.assist_sources, name="doctor_assist"),
     # --- followers & private messages -------------------------------------
     path("user/doctors/", views_social.doctors_directory, name="user_doctors"),
     path("messages/", views_social.messages_page, name="messages"),

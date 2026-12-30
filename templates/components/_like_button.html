@@ -1,5 +1,5 @@
 <button type="button"
-        hx-post="{% url 'api_like' kind pk %}" hx-target="this" hx-swap="outerHTML"
+        {% if request.user.is_authenticated %}hx-post="{% url 'api_like' kind pk %}" hx-target="this" hx-swap="outerHTML"{% else %}data-login="like this"{% endif %}
         aria-pressed="{% if liked %}true{% else %}false{% endif %}"
         title="{% if liked %}Remove like{% else %}Like{% endif %}"
         class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition

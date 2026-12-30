@@ -4,10 +4,10 @@
 {% block title %}Messages{% endblock %}
 
 {% block content %}
-{% include "components/_page_header.html" with title="Messages" subtitle="Private conversations between patients and verified doctors. Messages are for learning, not emergencies." %}
+{% include "components/_page_header.html" with title="Messages" subtitle="Private conversations between users and verified doctors. Messages are for learning, not emergencies." %}
 
 {% if follower_count is not None %}
-<p class="text-sm text-slate-600">You have <strong>{{ follower_count }}</strong> follower{{ follower_count|pluralize }}. You can message patients who follow you or who wrote to you first.</p>
+<p class="text-sm text-slate-600">You have <strong>{{ follower_count }}</strong> follower{{ follower_count|pluralize }}. You can message users who follow you or who wrote to you first.</p>
 {% endif %}
 
 <div id="messenger" class="grid overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm md:grid-cols-3"
