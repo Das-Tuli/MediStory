@@ -73,14 +73,13 @@
     </div>
     {% endif %}
 
-    {% if sc.narration or sc.medical_explanation %}
     <div class="mx-auto max-w-4xl space-y-5">
-      {% if sc.narration %}
       <article class="rounded-2xl border border-slate-200/70 border-l-4 border-l-rose-400 bg-slate-50/70 p-5 shadow-sm sm:p-7">
         <div class="mb-4 flex items-center gap-2.5">
           <span class="grid h-8 w-8 place-items-center rounded-xl bg-rose-500/15 text-rose-400">{% icon "book" 18 %}</span>
           <h4 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Full Story</h4>
         </div>
+        {% if sc.narration %}
         <div class="space-y-3.5 text-base leading-relaxed text-slate-700 sm:text-[1.05rem] sm:leading-7"
              x-data="{ raw: $refs.raw{{ forloop.counter0 }}.textContent }">
           <template x-for="(para, idx) in splitStory(raw)" :key="idx">
@@ -88,15 +87,17 @@
           </template>
           <span class="hidden" x-ref="raw{{ forloop.counter0 }}">{{ sc.narration }}</span>
         </div>
+        {% else %}
+        <p class="text-sm italic text-slate-500">No story text added for this scene yet.</p>
+        {% endif %}
       </article>
-      {% endif %}
 
-      {% if sc.medical_explanation %}
       <article class="rounded-2xl border border-sky-200/70 border-l-4 border-l-sky-400 bg-sky-50 p-5 shadow-sm sm:p-7">
         <div class="mb-4 flex items-center gap-2.5">
           <span class="grid h-8 w-8 place-items-center rounded-xl bg-sky-500/15 text-sky-600">{% icon "heart" 18 %}</span>
           <h4 class="text-base font-bold tracking-tight text-sky-800 sm:text-lg">Medical Explanation</h4>
         </div>
+        {% if sc.medical_explanation %}
         <div class="space-y-3.5 text-base leading-relaxed text-slate-700 sm:text-[1.02rem] sm:leading-7"
              x-data="{ raw: $refs.med{{ forloop.counter0 }}.textContent }">
           <template x-for="(para, idx) in splitStory(raw)" :key="idx">
@@ -104,10 +105,11 @@
           </template>
           <span class="hidden" x-ref="med{{ forloop.counter0 }}">{{ sc.medical_explanation }}</span>
         </div>
+        {% else %}
+        <p class="text-sm italic text-slate-500">No separate medical explanation added for this scene yet.</p>
+        {% endif %}
       </article>
-      {% endif %}
     </div>
-    {% endif %}
   </div>
   {% endfor %}
 

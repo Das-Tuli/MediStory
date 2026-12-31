@@ -51,8 +51,16 @@ class SceneForm(TailwindFormMixin, forms.ModelForm):
 
     class Meta:
         model = Scene
-        fields = ["title", "image", "video"]
-        labels = {"title": "Scene title"}
+        fields = ["title", "narration", "medical_explanation", "image", "video"]
+        labels = {
+            "title": "Scene title",
+            "narration": "Full story (optional)",
+            "medical_explanation": "Medical explanation (optional)",
+        }
+        widgets = {
+            "narration": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell this scene in plain, everyday language..."}),
+            "medical_explanation": forms.Textarea(attrs={"rows": 3, "placeholder": "Explain the medical meaning behind this scene..."}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

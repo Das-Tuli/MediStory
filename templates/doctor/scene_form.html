@@ -16,6 +16,8 @@
   {% if form.non_field_errors %}<div class="rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors }}</div>{% endif %}
 
   {% include "components/_field.html" with field=form.title %}
+  {% include "components/_field.html" with field=form.narration %}
+  {% include "components/_field.html" with field=form.medical_explanation %}
 
   <div class="space-y-2">
     {% if scene.image %}<img src="{{ scene.image_url }}" alt="Current image" class="max-h-40 rounded-xl ring-1 ring-slate-200">{% endif %}
