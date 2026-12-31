@@ -10,6 +10,8 @@ When CLOUDINARY_URL is set:
 - URLs for files that already exist locally in MEDIA_ROOT still serve from /media/,
   so bundled seeded content keeps working without needing a manual re-upload.
 """
+import io
+import logging
 import os
 import posixpath
 
@@ -18,9 +20,28 @@ import cloudinary.uploader
 import cloudinary.utils
 from django.core.files.storage import FileSystemStorage
 
+logger = logging.getLogger(__name__)
+
 VIDEO_EXTS = {".mp4", ".webm", ".ogg", ".mov", ".m4v"}
 RAW_EXTS = {".vtt", ".txt", ".pdf"}
 CLOUDINARY_FOLDER = "medistory"
+
+
+def _clean_cloudinary_url() -> str:
+    raw = (os.environ.get("CLOUDINARY_URL") or "").strip().strip('"').strip("'")
+    if raw.startswith("CLOUDINARY_URL="):
+        raw = raw.split("=", 1)[1].strip().strip('"').strip("'")
+    return raw
+
+
+def _configure_cloudinary() -> bool:
+    url = _clean_cloudinary_url()
+    if not url:
+        return False
+    # Ensure cloudinary SDK picks up the cleaned URL even if the env var had whitespace/quotes.
+    os.environ["CLOUDINARY_URL"] = url
+    cloudinary.config(cloudinary_url=url, secure=True)
+    return True
 
 
 def _resource_type(name: str) -> str:
@@ -49,7 +70,7 @@ class HybridCloudinaryStorage(FileSystemStorage):
     """Stores uploads on Cloudinary while still serving bundled local MEDIA_ROOT files."""
 
     def _cloudinary_enabled(self) -> bool:
-        return bool(os.environ.get("CLOUDINARY_URL"))
+        return bool(_clean_cloudinary_url())
 
     def _is_local(self, name: str) -> bool:
         if not name:
@@ -61,7 +82,7 @@ class HybridCloudinaryStorage(FileSystemStorage):
         return os.path.isfile(full_path)
 
     def _save(self, name, content):
-        if not self._cloudinary_enabled():
+        if not _configure_cloudinary():
             return super()._save(name, content)
 
         # Normalize to forward slashes and ensure unique deterministic public_id.
@@ -69,16 +90,29 @@ class HybridCloudinaryStorage(FileSystemStorage):
         rtype = _resource_type(clean_name)
         public_id = _public_id(clean_name, rtype)
 
-        content.seek(0)
-        cloudinary.uploader.upload(
-            content,
-            public_id=public_id,
-            resource_type=rtype,
-            overwrite=True,
-            invalidate=True,
-            use_filename=True,
-            unique_filename=False,
-        )
+        # Unwrap Django's UploadedFile safely for Cloudinary's uploader.
+        if hasattr(content, "seek"):
+            content.seek(0)
+        if rtype == "video":
+            upload_source = getattr(content, "file", content)
+            if hasattr(upload_source, "seek"):
+                upload_source.seek(0)
+            cloudinary.uploader.upload_large(
+                upload_source,
+                public_id=public_id,
+                resource_type="video",
+                overwrite=True,
+                invalidate=True,
+            )
+        else:
+            upload_source = io.BytesIO(content.read())
+            cloudinary.uploader.upload(
+                upload_source,
+                public_id=public_id,
+                resource_type=rtype,
+                overwrite=True,
+                invalidate=True,
+            )
         return clean_name
 
     def url(self, name):
@@ -87,6 +121,7 @@ class HybridCloudinaryStorage(FileSystemStorage):
         if not self._cloudinary_enabled() or self._is_local(name):
             return super().url(name)
 
+        _configure_cloudinary()
         clean_name = name.replace("\\", "/").lstrip("/")
         rtype = _resource_type(clean_name)
         public_id = _public_id(clean_name, rtype)
@@ -110,11 +145,11 @@ class HybridCloudinaryStorage(FileSystemStorage):
         if self._is_local(name):
             super().delete(name)
             return
-        if self._cloudinary_enabled():
+        if _configure_cloudinary():
             clean_name = name.replace("\\", "/").lstrip("/")
             rtype = _resource_type(clean_name)
             public_id = _public_id(clean_name, rtype)
             try:
                 cloudinary.uploader.destroy(public_id, resource_type=rtype, invalidate=True)
             except Exception:
-                pass
+                logger.exception("Failed to delete Cloudinary asset %s", public_id)
