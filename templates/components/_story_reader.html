@@ -1,6 +1,30 @@
 {% load ui %}
 {% if scenes %}
-<section x-data="{ init() { this.$watch('i', () => this.$root.querySelectorAll('video').forEach(v => v.pause())); }, i: 0, n: {{ scenes|length }}, go(k) { this.i = Math.max(0, Math.min(this.n - 1, k)); this.$nextTick(() => this.$refs['tab' + this.i].focus()); } }"
+<section x-data="{
+           init() {
+             this.$watch('i', () => this.$root.querySelectorAll('video').forEach(v => v.pause()));
+           },
+           i: 0,
+           n: {{ scenes|length }},
+           go(k) {
+             this.i = Math.max(0, Math.min(this.n - 1, k));
+             this.$nextTick(() => this.$refs['tab' + this.i].focus());
+           },
+           splitStory(raw) {
+             if (!raw) return [];
+             var blocks = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+             if (blocks.length > 1) return blocks;
+             var lines = raw.split(/\n/).map(s => s.trim()).filter(Boolean);
+             if (lines.length > 1) return lines;
+             var sentences = raw.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+             if (!sentences || sentences.length <= 2) return [raw.trim()];
+             var out = [];
+             for (var idx = 0; idx < sentences.length; idx += 2) {
+               out.push(sentences.slice(idx, idx + 2).join(' ').trim());
+             }
+             return out;
+           }
+         }"
          class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm" aria-label="Story scenes">
   <div class="h-1.5 bg-slate-100">
     <div class="h-full bg-accent-500 transition-all duration-300" :style="'width:' + ((i + 1) / n * 100) + '%'"></div>
@@ -14,41 +38,80 @@
             aria-controls="scene-panel-{{ forloop.counter0 }}" @click="i = {{ forloop.counter0 }}"
             :aria-selected="(i === {{ forloop.counter0 }}).toString()" :tabindex="i === {{ forloop.counter0 }} ? 0 : -1"
             :class="i === {{ forloop.counter0 }} ? 'bg-accent-500 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition">
+            class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition">
       Scene {{ forloop.counter }}
     </button>
     {% endfor %}
   </div>
 
   {% for sc in scenes %}
-  <div x-show="i === {{ forloop.counter0 }}" x-cloak role="tabpanel" id="scene-panel-{{ forloop.counter0 }}" aria-labelledby="scene-tab-{{ forloop.counter0 }}" tabindex="0" class="space-y-5 p-4 sm:p-6">
-    <h3 class="break-words text-xl font-bold text-slate-900 sm:text-2xl{% if not sc.image and not sc.video and not sc.narration and not sc.medical_explanation %} py-10 text-center{% endif %}">{{ sc.title }}</h3>
+  <div x-show="i === {{ forloop.counter0 }}" x-cloak role="tabpanel" id="scene-panel-{{ forloop.counter0 }}" aria-labelledby="scene-tab-{{ forloop.counter0 }}" tabindex="0" class="space-y-6 p-4 sm:p-7">
+    <div class="mx-auto max-w-3xl space-y-2 border-b border-slate-100 pb-4">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-600">
+        Scene {{ forloop.counter }} of {{ scenes|length }}
+      </span>
+      <h3 class="break-words text-xl font-bold tracking-tight text-slate-900 sm:text-2xl{% if not sc.image and not sc.video and not sc.narration and not sc.medical_explanation %} py-8 text-center{% endif %}">
+        {{ sc.title }}
+      </h3>
+    </div>
+
     {% if sc.image or sc.video %}
-    <div class="grid items-start gap-4{% if sc.image and sc.video %} lg:grid-cols-2{% else %} mx-auto max-w-3xl{% endif %}">
+    <div class="mx-auto grid max-w-4xl items-start gap-4{% if sc.image and sc.video %} lg:grid-cols-2{% endif %}">
       {% if sc.image %}
-        <img src="{{ sc.image_url }}" alt="{% if sc.image_alt %}{{ sc.image_alt }}{% else %}{{ sc.title }}{% endif %}" class="max-h-[32rem] w-full rounded-xl bg-slate-50 object-contain">
+        <div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-50/70 p-2">
+          <img src="{{ sc.image_url }}" alt="{% if sc.image_alt %}{{ sc.image_alt }}{% else %}{{ sc.title }}{% endif %}" class="max-h-[28rem] w-full rounded-xl object-contain">
+        </div>
       {% endif %}
       {% if sc.video %}
-        <video controls playsinline preload="metadata" class="max-h-[32rem] w-full rounded-xl bg-black" src="{{ sc.video.url }}" aria-label="Video for {{ sc.title }}">
-          {% if sc.captions %}<track kind="captions" src="{{ sc.captions.url }}" srclang="en" label="English captions" default>{% endif %}
-          Your browser does not support video playback.
-        </video>
+        <div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-black">
+          <video controls playsinline preload="metadata" class="max-h-[28rem] w-full rounded-xl bg-black" src="{{ sc.video.url }}" aria-label="Video for {{ sc.title }}">
+            {% if sc.captions %}<track kind="captions" src="{{ sc.captions.url }}" srclang="en" label="English captions" default>{% endif %}
+            Your browser does not support video playback.
+          </video>
+        </div>
       {% endif %}
     </div>
     {% endif %}
-    {% if sc.narration %}<p class="mx-auto max-w-2xl whitespace-pre-line leading-relaxed text-slate-700">{{ sc.narration }}</p>{% endif %}
-    {% if sc.medical_explanation %}
-      <div class="mx-auto max-w-2xl rounded-xl bg-sky-50 p-4">
-        <p class="mb-1 text-sm font-semibold text-sky-800">What it means medically</p>
-        <p class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ sc.medical_explanation }}</p>
+
+    {% if sc.narration or sc.medical_explanation %}
+    <div class="mx-auto grid max-w-3xl gap-4">
+      {% if sc.narration %}
+      <div class="story-block rounded-2xl border border-slate-200/70 border-l-4 border-l-rose-400 bg-slate-50/60 p-5 sm:p-6">
+        <div class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-500">
+          <span>Story Walkthrough</span>
+        </div>
+        <div class="space-y-3 text-[0.98rem] leading-7 text-slate-700"
+             x-data="{ raw: $refs.raw{{ forloop.counter0 }}.textContent }">
+          <template x-for="(para, idx) in splitStory(raw)" :key="idx">
+            <p x-text="para"></p>
+          </template>
+          <span class="hidden" x-ref="raw{{ forloop.counter0 }}">{{ sc.narration }}</span>
+        </div>
       </div>
+      {% endif %}
+
+      {% if sc.medical_explanation %}
+      <div class="story-block rounded-2xl border border-sky-200/70 border-l-4 border-l-sky-400 bg-sky-50 p-5 sm:p-6">
+        <div class="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700">
+          <span>What It Means Medically</span>
+        </div>
+        <div class="space-y-2.5 text-sm leading-relaxed text-slate-700"
+             x-data="{ raw: $refs.med{{ forloop.counter0 }}.textContent }">
+          <template x-for="(para, idx) in splitStory(raw)" :key="idx">
+            <p x-text="para"></p>
+          </template>
+          <span class="hidden" x-ref="med{{ forloop.counter0 }}">{{ sc.medical_explanation }}</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
     {% endif %}
   </div>
   {% endfor %}
 
-  <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 p-4">
     <button type="button" @click="i = Math.max(0, i - 1)" :disabled="i === 0" class="{% btn 'outline' 'sm' %}">&larr; Previous</button>
-    <span class="text-sm text-slate-500" aria-live="polite" x-text="'Scene ' + (i + 1) + ' of ' + n"></span>
+    <span class="text-sm font-medium text-slate-500" aria-live="polite" x-text="'Scene ' + (i + 1) + ' of ' + n"></span>
     <button type="button" @click="i = Math.min(n - 1, i + 1)" :disabled="i === n - 1" class="{% btn 'primary' 'sm' %}">Next &rarr;</button>
   </div>
 </section>

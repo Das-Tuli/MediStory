@@ -6,17 +6,27 @@
 {% block body %}
 <header class="landing-nav-wrap">
   <div class="landing-nav glass">
-    <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight">Medi<span class="text-sky-400">Story</span></a>
+    <a href="{% url 'home' %}" class="text-xl font-extrabold tracking-tight">Medi<span class="brand-accent text-sky-400">Story</span></a>
     <nav class="landing-links" aria-label="Main navigation">
       <a href="{% url 'user_diseases' %}">Diseases</a>
       <a href="{% url 'user_stories' %}">Stories</a>
       <a href="#features">How it helps</a>
     </nav>
     <div class="landing-actions">
+      <button type="button" onclick="toggleMediTheme()" class="theme-toggle-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
       <a href="#login" class="nav-ghost">Log in</a>
       <a href="{% url 'register' %}" class="cta nav-cta">Register</a>
     </div>
   </div>
+  <nav class="mt-2 flex justify-center gap-4 text-xs font-semibold md:hidden" aria-label="Mobile navigation">
+    <a href="{% url 'user_diseases' %}" class="rounded-full px-3 py-1.5 glass">Diseases</a>
+    <a href="{% url 'user_stories' %}" class="rounded-full px-3 py-1.5 glass">Stories</a>
+    <a href="#features" class="rounded-full px-3 py-1.5 glass">How it helps</a>
+  </nav>
 </header>
 
 <main id="main" tabindex="-1">
@@ -26,29 +36,15 @@
         <span class="hero-pill-dot" aria-hidden="true"></span>
         Doctor-verified visual medicine
       </span>
-      <h1 class="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+      <h1 class="mt-5 text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
         Clear health answers from verified doctors
       </h1>
-      <p class="mt-5 max-w-lg text-lg leading-relaxed">
-        See what a condition does inside your body, in plain language. Free to read, no account needed.
+      <p class="mt-4 max-w-lg text-base leading-relaxed sm:text-lg">
+        Understand what a condition does inside your body through visual, scene-by-scene stories. Free to read.
       </p>
-      <div class="mt-8 flex flex-wrap gap-3">
+      <div class="mt-7 flex flex-wrap gap-3">
         <a class="cta" href="{% url 'user_diseases' %}">Explore diseases</a>
-        <a class="cta alt" href="{% url 'user_stories' %}">Read explanations</a>
-      </div>
-      <div class="hero-metrics mt-10">
-        <div class="metric-item">
-          <span class="metric-value">Verified</span>
-          <span class="metric-label">Doctor-authored</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-value">Visual</span>
-          <span class="metric-label">Scene-by-scene</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-value">Open</span>
-          <span class="metric-label">Free to read</span>
-        </div>
+        <a class="cta alt" href="{% url 'user_stories' %}">Read stories</a>
       </div>
     </div>
 
@@ -111,52 +107,48 @@
     </figure>
   </section>
 
-  <section id="features" class="mx-auto max-w-6xl px-6 py-16">
+  <section id="features" class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
     <div class="text-center">
-      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300/80">Why MediStory</p>
-      <h2 class="mt-2 text-3xl font-bold sm:text-4xl">How MediStory helps</h2>
-      <p class="mx-auto mt-3 max-w-xl text-base">Complex clinical conditions translated into calm, visual stories you can actually understand.</p>
+      <h2 class="text-2xl font-bold sm:text-3xl">How MediStory helps</h2>
     </div>
-    <div class="mt-12 grid gap-6 md:grid-cols-3">
-      <div class="rounded-2xl bg-white p-7">
-        <span class="grid h-12 w-12 place-items-center rounded-xl bg-rose-500/15 text-rose-300">{% icon "book" 24 %}</span>
-        <h3 class="mt-5 text-lg font-semibold">Stories, not jargon</h3>
-        <p class="mt-2 text-sm leading-relaxed">Each condition is told scene by scene with clear illustrations and video.</p>
-      </div>
-      <div class="rounded-2xl bg-white p-7">
-        <span class="grid h-12 w-12 place-items-center rounded-xl bg-sky-500/15 text-sky-300">{% icon "user" 24 %}</span>
-        <h3 class="mt-5 text-lg font-semibold">Written by doctors</h3>
-        <p class="mt-2 text-sm leading-relaxed">Verified doctors author diseases, stories, and scenes, earning contributor badges.</p>
-      </div>
-      <div class="rounded-2xl bg-white p-7">
-        <span class="grid h-12 w-12 place-items-center rounded-xl bg-amber-500/15 text-amber-300">{% icon "chat" 24 %}</span>
-        <h3 class="mt-5 text-lg font-semibold">Ask and request</h3>
-        <p class="mt-2 text-sm leading-relaxed">Ask a doctor a question directly, or request a condition you want explained next.</p>
-      </div>
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
+      <article class="rounded-2xl bg-white p-6">
+        <span class="grid h-11 w-11 place-items-center rounded-xl bg-rose-500/15 text-rose-400">{% icon "book" 22 %}</span>
+        <h3 class="mt-4 text-lg font-semibold">Stories, not jargon</h3>
+        <p class="mt-1.5 text-sm leading-relaxed">Conditions told scene by scene with clear illustrations and video.</p>
+      </article>
+      <article class="rounded-2xl bg-white p-6">
+        <span class="grid h-11 w-11 place-items-center rounded-xl bg-sky-500/15 text-sky-400">{% icon "user" 22 %}</span>
+        <h3 class="mt-4 text-lg font-semibold">Written by doctors</h3>
+        <p class="mt-1.5 text-sm leading-relaxed">Verified doctors author every guide and visual story.</p>
+      </article>
+      <article class="rounded-2xl bg-white p-6">
+        <span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-500/15 text-amber-400">{% icon "chat" 22 %}</span>
+        <h3 class="mt-4 text-lg font-semibold">Ask &amp; request</h3>
+        <p class="mt-1.5 text-sm leading-relaxed">Ask a doctor directly or request a condition to be covered next.</p>
+      </article>
     </div>
   </section>
 
-  <section id="login" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-16">
-    <div class="grid items-center gap-10 lg:grid-cols-12">
-      <div class="space-y-4 lg:col-span-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300/80">Your Panel</p>
-        <h2 class="text-3xl font-bold leading-tight">Sign in to save stories &amp; ask doctors</h2>
-        <p class="text-base leading-relaxed">Switch between Patient, Doctor, and Administrator portals from one place.</p>
-        <ul class="space-y-2.5 pt-2 text-sm text-sky-100/80">
-          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Bookmark conditions &amp; visual stories</li>
-          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Follow verified doctors &amp; send questions</li>
-          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Publish scenes &amp; earn badges as a doctor</li>
+  <section id="login" class="mx-auto max-w-5xl scroll-mt-24 px-4 py-10 sm:px-6 sm:py-14">
+    <div class="grid items-center gap-8 lg:grid-cols-12">
+      <div class="space-y-3 lg:col-span-5">
+        <h2 class="text-2xl font-bold leading-tight sm:text-3xl">Sign in to your panel</h2>
+        <p class="text-sm leading-relaxed sm:text-base">Access Patient, Doctor, or Administrator tools in one place.</p>
+        <ul class="space-y-2 pt-1 text-sm opacity-90">
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Bookmark conditions &amp; stories</li>
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Follow verified doctors &amp; ask questions</li>
+          <li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>Publish scenes as a verified doctor</li>
         </ul>
       </div>
 
       <div class="lg:col-span-7">
         <div class="mx-auto mb-4 w-full max-w-md">{% include "components/_messages.html" %}</div>
         <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}' }">
-          <div class="rounded-3xl bg-white p-8">
-            <h3 class="text-2xl font-bold">Welcome back</h3>
-            <p class="mt-1 text-sm">Log in to continue to your panel.</p>
+          <div class="rounded-3xl bg-white p-6 sm:p-8">
+            <h3 class="text-xl font-bold sm:text-2xl">Welcome back</h3>
 
-            <div class="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
+            <div class="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Account type">
               <button type="button" @click="role = 'user'" :aria-pressed="(role === 'user').toString()"
                       :class="role === 'user' ? 'bg-white shadow-sm' : 'opacity-70'"
                       class="rounded-lg py-2 text-sm font-semibold transition">User</button>
@@ -168,7 +160,7 @@
                       class="rounded-lg py-2 text-sm font-semibold transition">Admin</button>
             </div>
 
-            <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}#login" class="mt-6 space-y-4">
+            <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}#login" class="mt-5 space-y-4">
               {% csrf_token %}
               <input type="hidden" name="role" value="{{ active_role }}" :value="role">
               {% if error %}
@@ -190,8 +182,8 @@
               </button>
             </form>
 
-            <p class="mt-6 text-center text-sm" x-show="role !== 'admin'">
-              New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-sky-300 hover:underline">Create an account</a>
+            <p class="mt-5 text-center text-sm" x-show="role !== 'admin'">
+              New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-sky-400 hover:underline">Create an account</a>
             </p>
           </div>
         </div>
@@ -200,7 +192,7 @@
   </section>
 </main>
 
-<footer class="mt-8 border-t py-8 text-center text-sm">
-  <p>&copy; MediStory. For education only; it does not replace professional medical advice.</p>
+<footer class="mt-6 border-t py-6 text-center text-xs sm:text-sm">
+  <p>&copy; MediStory · Educational resource only, not a substitute for professional medical advice.</p>
 </footer>
 {% endblock %}
