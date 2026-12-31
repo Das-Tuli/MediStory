@@ -3,6 +3,7 @@ gunicorn>=22.0,<24.0
 whitenoise>=6.6,<7.0
 dj-database-url>=2.2,<3.0
 psycopg[binary]>=3.2,<4.0
+cloudinary>=1.41,<2.0
 
 # Only needed if you switch to MySQL (XAMPP)
 # mysqlclient>=2.2
