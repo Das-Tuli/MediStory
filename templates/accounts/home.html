@@ -139,7 +139,7 @@
 
       <div class="lg:col-span-7">
         <div class="mx-auto mb-4 w-full max-w-md">{% include "components/_messages.html" %}</div>
-        <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}' }">
+        <div class="mx-auto w-full max-w-md" x-data="{ role: '{{ active_role }}', submitting: false }">
           <div class="rounded-3xl bg-white p-6 sm:p-8">
             <h3 class="text-xl font-bold sm:text-2xl">Welcome back</h3>
 
@@ -155,7 +155,8 @@
                       class="rounded-lg py-2 text-sm font-semibold transition">Admin</button>
             </div>
 
-            <form method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}#login" class="mt-5 space-y-4">
+            <form x-ref="loginForm" method="post" action="{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}#login"
+                  @submit="submitting = true" class="mt-5 space-y-4">
               {% csrf_token %}
               <input type="hidden" name="role" value="{{ active_role }}" :value="role">
               {% if error %}
@@ -163,13 +164,16 @@
               {% endif %}
               <div class="space-y-1.5">
                 <label for="email" class="block text-sm font-medium">Email address</label>
-                <input id="email" name="email" type="email" required autocomplete="email" value="{{ request.POST.email }}"
+                <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="{{ request.POST.email }}"
                        class="block w-full rounded-xl px-4 py-2.5 text-sm shadow-sm focus:outline-none">
               </div>
               <div class="space-y-1.5">
-                <label for="password" class="block text-sm font-medium">Password</label>
+                <div class="flex items-center justify-between">
+                  <label for="password" class="block text-sm font-medium">Password</label>
+                  <a href="{% url 'password_reset' %}" class="text-xs font-semibold text-sky-400 hover:underline">Forgot password?</a>
+                </div>
                 <div class="pw-wrap relative">
-                  <input id="password" name="password" type="password" required autocomplete="current-password"
+                  <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password"
                          class="block w-full rounded-xl px-4 py-2.5 pr-11 text-sm shadow-sm focus:outline-none">
                   <button type="button" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false"
                           class="pw-toggle absolute right-2.5 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1.5 text-slate-300 hover:text-white">
@@ -178,11 +182,33 @@
                   </button>
                 </div>
               </div>
-              <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
+              <button type="submit" :disabled="submitting"
+                      class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:opacity-50"
                       :class="{ user: 'pink-violet-btn', doctor: 'doc-btn', admin: 'bg-slate-700 hover:bg-slate-600' }[role]">
-                <span x-text="{ user: 'User login', doctor: 'Doctor login', admin: 'Admin login' }[role]">Log in</span>
+                <span x-show="!submitting" x-text="{ user: 'User login', doctor: 'Doctor login', admin: 'Admin login' }[role]">Log in</span>
+                <span x-show="submitting" x-cloak>Signing in…</span>
               </button>
             </form>
+
+            <div class="mt-5" x-show="role !== 'admin'">
+              <div class="relative flex items-center py-2">
+                <div class="flex-grow border-t border-slate-500/30"></div>
+                <span class="mx-3 shrink text-xs font-medium opacity-70">Quick demo login</span>
+                <div class="flex-grow border-t border-slate-500/30"></div>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <button type="button"
+                        @click="role = 'user'; $nextTick(() => { document.getElementById('email').value = 'alex.patient@medistory.org'; document.getElementById('password').value = 'password123'; submitting = true; $refs.loginForm.submit(); })"
+                        class="rounded-xl border border-slate-400/30 px-3 py-2 text-xs font-semibold transition hover:bg-white/10">
+                  Patient Demo
+                </button>
+                <button type="button"
+                        @click="role = 'doctor'; $nextTick(() => { document.getElementById('email').value = 'dr.rahman@medistory.org'; document.getElementById('password').value = 'password123'; submitting = true; $refs.loginForm.submit(); })"
+                        class="rounded-xl border border-slate-400/30 px-3 py-2 text-xs font-semibold transition hover:bg-white/10">
+                  Doctor Demo
+                </button>
+              </div>
+            </div>
 
             <p class="mt-5 text-center text-sm" x-show="role !== 'admin'">
               New to MediStory? <a href="{% url 'register' %}" class="font-semibold text-sky-400 hover:underline">Create an account</a>

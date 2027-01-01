@@ -52,6 +52,10 @@ class RegisterForm(TailwindFormMixin, forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
+        local, _, domain = email.partition("@")
+        domain_name = domain.split(".")[0] if domain else ""
+        if local.isdigit() or len(domain_name) < 2 or domain in {"test.com", "fake.com", "invalid.com"}:
+            raise ValidationError("Please enter a real email address (e.g., name@gmail.com).")
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError("An account with this email already exists.")
         return email

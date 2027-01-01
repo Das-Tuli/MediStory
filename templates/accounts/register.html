@@ -37,7 +37,14 @@
                   class="rounded-lg py-2 text-sm font-semibold transition">Doctor</button>
         </div>
 
-        <form method="post" class="mt-6 space-y-4" novalidate>
+        <form method="post" class="mt-6 space-y-4"
+              x-data="{ pw: '', cpw: '', submitting: false }"
+              @submit="submitting = true"
+              x-init="$nextTick(() => {
+                var p = document.getElementById('id_password'), c = document.getElementById('id_confirm_password');
+                if (p) { pw = p.value; p.addEventListener('input', e => pw = e.target.value); }
+                if (c) { cpw = c.value; c.addEventListener('input', e => cpw = e.target.value); }
+              })">
           {% csrf_token %}
           <input type="hidden" name="role" value="{{ active_role }}" :value="role">
           {% if form.non_field_errors %}
@@ -59,9 +66,25 @@
             {% include "components/_field.html" with field=form.confirm_password %}
           </div>
 
-          <button type="submit" class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition"
+          <!-- Live password checklist & match indicator -->
+          <div class="rounded-xl border border-slate-400/25 p-3 text-xs space-y-1.5" x-show="pw.length > 0 || cpw.length > 0" x-cloak>
+            <p class="font-semibold opacity-80">Password checklist:</p>
+            <div class="grid grid-cols-2 gap-1">
+              <span :class="pw.length >= 8 ? 'text-emerald-400' : 'opacity-60'"><span x-text="pw.length >= 8 ? '✓' : '○'"></span> 8+ characters</span>
+              <span :class="/[A-Z]/.test(pw) ? 'text-emerald-400' : 'opacity-60'"><span x-text="/[A-Z]/.test(pw) ? '✓' : '○'"></span> Uppercase (A-Z)</span>
+              <span :class="/[a-z]/.test(pw) ? 'text-emerald-400' : 'opacity-60'"><span x-text="/[a-z]/.test(pw) ? '✓' : '○'"></span> Lowercase (a-z)</span>
+              <span :class="/[0-9]/.test(pw) ? 'text-emerald-400' : 'opacity-60'"><span x-text="/[0-9]/.test(pw) ? '✓' : '○'"></span> Number (0-9)</span>
+            </div>
+            <p x-show="cpw.length > 0" :class="pw && pw === cpw ? 'text-emerald-400' : 'text-rose-400'" class="pt-1 font-medium">
+              <span x-text="pw && pw === cpw ? '✓ Passwords match' : '✗ Passwords do not match'"></span>
+            </p>
+          </div>
+
+          <button type="submit" :disabled="submitting"
+                  class="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:opacity-50"
                   :class="role === 'doctor' ? 'doc-btn' : 'pink-violet-btn'">
-            Create account
+            <span x-show="!submitting">Create account</span>
+            <span x-show="submitting" x-cloak>Creating account…</span>
           </button>
         </form>
 
