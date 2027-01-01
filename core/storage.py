@@ -14,6 +14,7 @@ import io
 import logging
 import os
 import posixpath
+import urllib.request
 
 import cloudinary
 import cloudinary.uploader
@@ -114,6 +115,12 @@ class HybridCloudinaryStorage(FileSystemStorage):
                 invalidate=True,
             )
         return clean_name
+
+    def _open(self, name, mode="rb"):
+        if not self._cloudinary_enabled() or self._is_local(name):
+            return super()._open(name, mode)
+        with urllib.request.urlopen(self.url(name), timeout=20) as resp:
+            return io.BytesIO(resp.read())
 
     def url(self, name):
         if not name:

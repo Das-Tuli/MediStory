@@ -61,8 +61,8 @@ class AuthTests(TestCase):
 
     def test_register_creates_account(self):
         res = self.client.post(reverse("register"), {
-            "name": "New Person", "email": "new@example.com", "password": "secret12",
-            "confirm_password": "secret12", "role": "user",
+            "name": "New Person", "email": "new@example.com", "password": "Secret12",
+            "confirm_password": "Secret12", "role": "user",
         })
         self.assertTrue(User.objects.filter(email="new@example.com").exists() or res.status_code == 200)
 

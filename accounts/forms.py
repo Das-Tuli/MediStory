@@ -8,6 +8,23 @@ from core.uploads import SafeDocumentField, SafeImageField
 from .models import User
 
 
+PASSWORD_HELP = "Use at least 8 characters with 1 uppercase letter, 1 lowercase letter, and 1 number."
+
+
+def _validate_strong_password(password):
+    errors = []
+    if len(password) < 8:
+        errors.append("at least 8 characters")
+    if not any(c.isupper() for c in password):
+        errors.append("an uppercase letter")
+    if not any(c.islower() for c in password):
+        errors.append("a lowercase letter")
+    if not any(c.isdigit() for c in password):
+        errors.append("a number")
+    if errors:
+        raise ValidationError("Password must include " + ", ".join(errors) + ".")
+
+
 class RegisterForm(TailwindFormMixin, forms.Form):
     role = forms.ChoiceField(
         choices=[("user", "User"), ("doctor", "Doctor")],
@@ -17,14 +34,21 @@ class RegisterForm(TailwindFormMixin, forms.Form):
     name = forms.CharField(max_length=100, label="Full name")
     email = forms.EmailField(max_length=150, label="Email address")
     password = forms.CharField(
-        min_length=6,
+        min_length=8,
+        strip=False,
         widget=forms.PasswordInput,
-        error_messages={"min_length": "Password must be at least 6 characters long."},
+        help_text=PASSWORD_HELP,
+        error_messages={"min_length": "Password must be at least 8 characters long."},
     )
-    confirm_password = forms.CharField(widget=forms.PasswordInput, label="Confirm password")
+    confirm_password = forms.CharField(strip=False, widget=forms.PasswordInput, label="Confirm password")
     specialization = forms.CharField(max_length=100, required=False)
     qualification = forms.CharField(max_length=100, required=False)
     bio = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}))
+
+    def clean_password(self):
+        pw = self.cleaned_data["password"]
+        _validate_strong_password(pw)
+        return pw
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -81,13 +105,15 @@ class DoctorProfileForm(TailwindFormMixin, forms.ModelForm):
 
 
 class ChangePasswordForm(TailwindFormMixin, forms.Form):
-    current_password = forms.CharField(widget=forms.PasswordInput)
+    current_password = forms.CharField(strip=False, widget=forms.PasswordInput)
     new_password = forms.CharField(
-        min_length=6,
+        min_length=8,
+        strip=False,
         widget=forms.PasswordInput,
-        error_messages={"min_length": "New password must be at least 6 characters."},
+        help_text=PASSWORD_HELP,
+        error_messages={"min_length": "New password must be at least 8 characters."},
     )
-    confirm_password = forms.CharField(widget=forms.PasswordInput, label="Confirm new password")
+    confirm_password = forms.CharField(strip=False, widget=forms.PasswordInput, label="Confirm new password")
 
     def __init__(self, user, *args, **kwargs):
         self.user = user
@@ -98,6 +124,11 @@ class ChangePasswordForm(TailwindFormMixin, forms.Form):
         if not self.user.check_password(value):
             raise ValidationError("Current password is incorrect.")
         return value
+
+    def clean_new_password(self):
+        pw = self.cleaned_data["new_password"]
+        _validate_strong_password(pw)
+        return pw
 
     def clean(self):
         data = super().clean()

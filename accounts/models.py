@@ -6,9 +6,14 @@ from django.utils import timezone
 
 
 def private_storage():
+    import os
     from django.conf import settings
     from django.core.files.storage import FileSystemStorage
 
+    if os.environ.get("CLOUDINARY_URL"):
+        from core.storage import HybridCloudinaryStorage
+
+        return HybridCloudinaryStorage()
     return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
 
 
@@ -89,6 +94,8 @@ class User(AbstractUser):
         return f"{self.name} <{self.email}>"
 
     def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
         # is_verified always mirrors the status, and only doctors can be verified.
         self.is_verified = self.role == self.Role.DOCTOR and self.verification_status == self.VerificationStatus.APPROVED
         super().save(*args, **kwargs)

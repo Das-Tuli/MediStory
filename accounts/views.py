@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -9,6 +10,14 @@ from core.models import Bookmark, Feedback, Question
 from .decorators import doctor_required, user_required
 from .forms import ChangePasswordForm, DoctorProfileForm, RegisterForm, UserProfileForm
 from .models import User
+
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 300
+
+
+def _login_rate_key(request, email):
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+    return f"login_fail:{ip}:{email}"
 
 
 def role_home(user):
@@ -36,14 +45,25 @@ def home(request):
         if not email or not password:
             error = "Please enter both email and password."
         else:
-            account = authenticate(request, email=email, password=password)
-            if account is not None and (account.role == active_role or account.role == User.Role.ADMIN):
-                login(request, account)
-                target = request.GET.get("next", "")
-                if account.role == User.Role.USER and url_has_allowed_host_and_scheme(target, {request.get_host()}):
-                    return redirect(target)
-                return role_home(account)
-            error = "Invalid email or password. Please try again."
+            key = _login_rate_key(request, email)
+            attempts = cache.get(key, 0)
+            if attempts >= LOGIN_MAX_ATTEMPTS:
+                error = "Too many failed login attempts. Please wait 5 minutes before trying again."
+            else:
+                account = authenticate(request, email=email, password=password)
+                if account is not None and (account.role == active_role or account.role == User.Role.ADMIN):
+                    cache.delete(key)
+                    login(request, account)
+                    target = request.GET.get("next", "")
+                    if account.role == User.Role.USER and url_has_allowed_host_and_scheme(target, {request.get_host()}):
+                        return redirect(target)
+                    return role_home(account)
+                cache.set(key, attempts + 1, LOGIN_LOCKOUT_SECONDS)
+                remaining = LOGIN_MAX_ATTEMPTS - (attempts + 1)
+                if remaining <= 0:
+                    error = "Too many failed login attempts. Please wait 5 minutes before trying again."
+                else:
+                    error = "Invalid email or password. Please try again."
 
     return render(request, "accounts/home.html", {"error": error, "active_role": active_role})
 

@@ -68,6 +68,23 @@
     document.body.addEventListener('htmx:responseError', function (event) {
       alert(event.detail.xhr.responseText || 'Something went wrong. Please try again.');
     });
+
+    // Toggle password visibility for any password field wrapper
+    window.togglePassword = function (btn) {
+      var wrap = btn.closest('.pw-wrap');
+      var input = wrap && wrap.querySelector('input');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      var eyeOpen = btn.querySelector('[data-eye="open"]');
+      var eyeClosed = btn.querySelector('[data-eye="closed"]');
+      if (eyeOpen && eyeClosed) {
+        eyeOpen.classList.toggle('hidden', show);
+        eyeClosed.classList.toggle('hidden', !show);
+      }
+    };
   </script>
   <script src="{% static 'js/pwa.js' %}" defer></script>
   {% block extra_scripts %}{% endblock %}

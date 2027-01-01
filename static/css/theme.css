@@ -257,6 +257,7 @@ body.navy-glass .bg-gradient-to-r.from-accent-500 {
 }
 body input.pl-10,
 body input[type="search"] { padding-left: 2.65rem !important; }
+body .pw-wrap input { padding-right: 2.75rem !important; }
 :is(body:has(.hero-body), body.navy-glass) .border-l-4 { border-left-width: 4px !important; }
 :is(body:has(.hero-body), body.navy-glass) .border-l-rose-400 { border-left-color: #fb7185 !important; }
 :is(body:has(.hero-body), body.navy-glass) .border-l-amber-400 { border-left-color: #fbbf24 !important; }

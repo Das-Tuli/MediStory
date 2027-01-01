@@ -275,7 +275,13 @@ def scene_edit(request, pk):
     if request.method == "POST":
         form = SceneForm(request.POST, request.FILES, instance=scene)
         if form.is_valid():
+            old_narration = scene.narration
+            old_medical = scene.medical_explanation
             updated = form.save(commit=False)
+            if "narration" not in request.POST:
+                updated.narration = old_narration
+            if "medical_explanation" not in request.POST:
+                updated.medical_explanation = old_medical
             new_image, new_video = "image" in request.FILES, "video" in request.FILES
             if form.cleaned_data.get("remove_image") and not new_image:
                 updated.image = ""
